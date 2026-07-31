@@ -1,15 +1,16 @@
 """Evaluate inference results against ground truth.
 
 Reads inference output JSONL files produced by swift infer, merges with
-original test data (to recover fields dropped by swift), computes metrics
-per test set as defined in DESIGN.md, and outputs a summary JSON.
+original test data (to recover fields dropped by swift), computes the
+supported benchmark metrics, and outputs a summary JSON.
 
 Usage:
-    python scripts/evaluate.py <result_dir> [--data_dir ...] [--output ...]
+    python path/to/evaluate.py <result_dir> [--data_dir ...] [--output ...]
 
-Example:
-    python scripts/evaluate.py output/eval_results
-    python scripts/evaluate.py output/eval_results --data_dir data/sampled/test_infer
+Public-repository example:
+    python evaluation/single_turn/evaluate.py output/eval_results
+    python evaluation/single_turn/evaluate.py output/eval_results \
+        --data_dir data/sampled/test_infer
 """
 import argparse
 import json
@@ -106,177 +107,6 @@ def parse_tool_calls(response: str) -> List[Dict[str, Any]]:
     return tool_calls
 
 
-# ---------------------------------------------------------------------------
-# Glaive evaluation
-# ---------------------------------------------------------------------------
-
-def _glaive_ast_match(response: str, ground_truth: str) -> bool:
-    """Check if parsed tool call matches Glaive ground truth {name, arguments}."""
-    parsed = parse_tool_calls(response)
-    if not parsed:
-        return False
-
-    try:
-        gt = json.loads(ground_truth) if isinstance(ground_truth, str) else ground_truth
-    except (json.JSONDecodeError, TypeError):
-        return False
-
-    pred = parsed[0]
-    gt_name = gt.get("name", "")
-    gt_args = gt.get("arguments", {})
-    if isinstance(gt_args, str):
-        try:
-            gt_args = json.loads(gt_args)
-        except (json.JSONDecodeError, ValueError):
-            gt_args = {}
-
-    if pred["name"] != gt_name:
-        return False
-
-    for param_name, gt_value in gt_args.items():
-        if param_name not in pred["arguments"]:
-            return False
-        if not _values_match(pred["arguments"][param_name], gt_value):
-            return False
-
-    return True
-
-
-def evaluate_glaive(result_dir: Path, data_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """Evaluate Glaive first-decision test: should_call vs should_respond."""
-    subsets = {
-        "multi_tool": {"expected_call": True},
-        "clarify_first": {"expected_call": False},
-        "tool_refuse": {"expected_call": False},
-    }
-
-    results = {}
-    call_correct = call_total = 0
-    respond_correct = respond_total = 0
-    quality_scores = []
-
-    for subset_name, config in subsets.items():
-        fname = f"glaive_first_decision_{subset_name}.jsonl"
-        path = result_dir / fname
-        src = data_dir / fname if data_dir else None
-        data = load_results(path, src)
-        if not data:
-            results[subset_name] = {"error": f"File not found: {path}"}
-            continue
-
-        correct = 0
-        name_correct = 0
-        ast_correct = 0
-        total = len(data)
-        for d in data:
-            response = strip_thinking(d.get("response", ""))
-            predicted_call = has_tool_call(response)
-
-            if predicted_call == config["expected_call"]:
-                correct += 1
-
-            if config["expected_call"] and predicted_call:
-                ground_truth = d.get("ground_truth") or d.get("labels", "")
-                if ground_truth:
-                    quality = _compute_tool_call_quality(response, ground_truth)
-                    quality_scores.append(quality)
-                    if quality["name_match"] == 1.0:
-                        name_correct += 1
-                    if _glaive_ast_match(response, ground_truth):
-                        ast_correct += 1
-
-        accuracy = correct / total if total > 0 else 0
-        subset_result = {
-            "accuracy": round(accuracy, 4),
-            "total": total,
-            "correct": correct,
-        }
-        if config["expected_call"]:
-            subset_result["name_accuracy"] = round(name_correct / total, 4) if total > 0 else 0
-            subset_result["name_correct"] = name_correct
-            subset_result["ast_accuracy"] = round(ast_correct / total, 4) if total > 0 else 0
-            subset_result["ast_correct"] = ast_correct
-            call_correct += correct
-            call_total += total
-        else:
-            respond_correct += correct
-            respond_total += total
-
-        results[subset_name] = subset_result
-
-    if quality_scores:
-        results["tool_call_quality"] = _aggregate_quality(quality_scores)
-
-    call_recall = call_correct / call_total if call_total > 0 else 0
-    respond_recall = respond_correct / respond_total if respond_total > 0 else 0
-    total_all = call_total + respond_total
-    correct_all = call_correct + respond_correct
-
-    results["should_call"] = {
-        "recall": round(call_recall, 4),
-        "total": call_total,
-        "correct": call_correct,
-    }
-    results["should_respond"] = {
-        "recall": round(respond_recall, 4),
-        "total": respond_total,
-        "correct": respond_correct,
-    }
-    if total_all > 0:
-        results["decision_accuracy"] = round(correct_all / total_all, 4)
-    results["bias_gap"] = round(call_recall - respond_recall, 4)
-    results["over_calling_rate"] = round(1 - respond_recall, 4)
-
-    return results
-
-
-def _compute_tool_call_quality(response: str, ground_truth: str) -> Dict[str, float]:
-    """Compare parsed tool call with ground truth JSON {name, arguments}."""
-    parsed = parse_tool_calls(response)
-    if not parsed:
-        return {"name_match": 0, "arg_key_f1": 0, "arg_value_match": 0}
-
-    try:
-        gt = json.loads(ground_truth) if isinstance(ground_truth, str) else ground_truth
-    except (json.JSONDecodeError, TypeError):
-        return {"name_match": 0, "arg_key_f1": 0, "arg_value_match": 0}
-
-    pred = parsed[0]
-    gt_name = gt.get("name", "")
-    gt_args = gt.get("arguments", {})
-    if isinstance(gt_args, str):
-        try:
-            gt_args = json.loads(gt_args)
-        except (json.JSONDecodeError, ValueError):
-            gt_args = {}
-
-    name_match = 1.0 if pred["name"] == gt_name else 0.0
-
-    pred_keys = set(pred["arguments"].keys())
-    gt_keys = set(gt_args.keys())
-    if len(pred_keys) + len(gt_keys) > 0:
-        intersection = pred_keys & gt_keys
-        precision = len(intersection) / len(pred_keys) if pred_keys else 0
-        recall = len(intersection) / len(gt_keys) if gt_keys else 0
-        arg_key_f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0
-    else:
-        arg_key_f1 = 1.0
-
-    value_matches = 0
-    value_total = len(gt_args)
-    for k, v in gt_args.items():
-        if k in pred["arguments"]:
-            if _values_match(pred["arguments"][k], v):
-                value_matches += 1
-    arg_value_match = value_matches / value_total if value_total > 0 else 1.0
-
-    return {
-        "name_match": name_match,
-        "arg_key_f1": arg_key_f1,
-        "arg_value_match": arg_value_match,
-    }
-
-
 def _values_match(pred_val, gt_val) -> bool:
     """Flexible value comparison."""
     if pred_val == gt_val:
@@ -291,14 +121,6 @@ def _values_match(pred_val, gt_val) -> bool:
     if isinstance(pred_val, dict) and isinstance(gt_val, dict):
         return json.dumps(pred_val, sort_keys=True) == json.dumps(gt_val, sort_keys=True)
     return False
-
-
-def _aggregate_quality(scores: List[Dict[str, float]]) -> Dict[str, float]:
-    """Average quality scores."""
-    if not scores:
-        return {}
-    keys = scores[0].keys()
-    return {k: round(sum(s[k] for s in scores) / len(scores), 4) for k in keys}
 
 
 # ---------------------------------------------------------------------------
@@ -631,9 +453,13 @@ def main():
     result_dir = args.result_dir
     data_dir = args.data_dir
     if data_dir is None:
-        default_data_dir = Path(__file__).resolve().parent.parent / "data" / "sampled" / "test_infer"
-        if default_data_dir.exists():
-            data_dir = default_data_dir
+        script_path = Path(__file__).resolve()
+        candidate_roots = (script_path.parent.parent, script_path.parents[2])
+        for root in candidate_roots:
+            default_data_dir = root / "data" / "sampled" / "test_infer"
+            if default_data_dir.exists():
+                data_dir = default_data_dir
+                break
     output_path = args.output or (result_dir / "eval_summary.json")
 
     lines: List[str] = []

@@ -4,7 +4,7 @@ Reads sampled test data, extracts ground truth from the last message where neede
 and writes inference-ready JSONL files to data/sampled/test_infer/.
 
 Usage:
-    python scripts/data_pipeline/build_inference_inputs.py
+    python path/to/build_inference_inputs.py
 """
 import argparse
 import json
@@ -12,63 +12,6 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = PROJECT_ROOT / "data" / "sampled"
-
-
-def prepare_glaive_first_decision(input_path: Path, output_path: Path):
-    """Convert first-decision test set to inference format.
-
-    Truncates each conversation to [system, first_user] and stores
-    the first action as ground_truth.
-    """
-    from collections import Counter
-
-    records = []
-    with open(input_path) as f:
-        for line in f:
-            d = json.loads(line)
-            messages = d["messages"]
-
-            system_msg = None
-            first_user_msg = None
-            first_action = None
-
-            for msg in messages:
-                if msg["role"] == "system" and system_msg is None:
-                    system_msg = msg
-                elif msg["role"] == "user" and first_user_msg is None:
-                    first_user_msg = msg
-                elif first_user_msg and msg["role"] in ("assistant", "tool_call"):
-                    first_action = msg
-                    break
-
-            if not first_user_msg or not first_action:
-                continue
-
-            trunc_messages = []
-            if system_msg:
-                trunc_messages.append(system_msg)
-            trunc_messages.append(first_user_msg)
-
-            record = stringify_nested_fields({
-                "messages": trunc_messages,
-                "tools": d.get("tools"),
-                "ground_truth": first_action["content"],
-                "decision_label": d["decision_label"],
-                "sub_category": d["sub_category"],
-                "type": d.get("type", ""),
-            })
-            records.append(record)
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
-        for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-
-    label_counts = Counter(r["decision_label"] for r in records)
-    sub_counts = Counter(r["sub_category"] for r in records)
-    print(f"  {input_path.name} -> {output_path.name}: {len(records)} samples")
-    print(f"     Decision: {dict(label_counts)}")
-    print(f"     Sub-category: {dict(sub_counts)}")
 
 
 def stringify_nested_fields(record: dict) -> dict:
