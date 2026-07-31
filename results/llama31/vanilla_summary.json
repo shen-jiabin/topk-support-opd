@@ -1,0 +1,95 @@
+{
+  "checkpoint": 306,
+  "models": [
+    {
+      "model": "llama31_gkd_vanilla_seed42",
+      "seed": 42,
+      "apigen_call_recall": 0.9755,
+      "apigen_response_recall": 0.703,
+      "apigen_decision_accuracy": 0.8393,
+      "apigen_over_calling_rate": 0.297,
+      "when2call_mcq_accuracy": 0.1,
+      "bfcl_overall_accuracy": 0.5697
+    },
+    {
+      "model": "llama31_gkd_vanilla_seed44",
+      "seed": 44,
+      "apigen_call_recall": 0.9735,
+      "apigen_response_recall": 0.7145,
+      "apigen_decision_accuracy": 0.844,
+      "apigen_over_calling_rate": 0.2855,
+      "when2call_mcq_accuracy": 0.173,
+      "bfcl_overall_accuracy": 0.4275
+    },
+    {
+      "model": "llama31_gkd_vanilla_seed60",
+      "seed": 60,
+      "apigen_call_recall": 0.969,
+      "apigen_response_recall": 0.7185,
+      "apigen_decision_accuracy": 0.8438,
+      "apigen_over_calling_rate": 0.2815,
+      "when2call_mcq_accuracy": 0.115,
+      "bfcl_overall_accuracy": 0.5709
+    }
+  ],
+  "aggregate": {
+    "apigen_call_recall": {
+      "mean": 0.9726666666666667,
+      "sample_std": 0.0033291640592397298
+    },
+    "apigen_response_recall": {
+      "mean": 0.712,
+      "sample_std": 0.008046738469715578
+    },
+    "apigen_decision_accuracy": {
+      "mean": 0.8423666666666667,
+      "sample_std": 0.002657693235370316
+    },
+    "apigen_over_calling_rate": {
+      "mean": 0.288,
+      "sample_std": 0.008046738469715547
+    },
+    "when2call_mcq_accuracy": {
+      "mean": 0.12933333333333333,
+      "sample_std": 0.038552993831002705
+    },
+    "bfcl_overall_accuracy": {
+      "mean": 0.5226999999999999,
+      "sample_std": 0.08244780166869216
+    }
+  },
+  "references": {
+    "llama31_base": {
+      "apigen_call_recall": 0.739,
+      "apigen_response_recall": 0.4035,
+      "apigen_decision_accuracy": 0.5713,
+      "apigen_over_calling_rate": 0.5965,
+      "when2call_mcq_accuracy": 0.461,
+      "bfcl_overall_accuracy": 0.4794
+    },
+    "llama31_mixed_sft": {
+      "apigen_call_recall": 0.919,
+      "apigen_response_recall": 0.8975,
+      "apigen_decision_accuracy": 0.9083,
+      "apigen_over_calling_rate": 0.1025,
+      "when2call_mcq_accuracy": 0.378,
+      "bfcl_overall_accuracy": 0.4229
+    },
+    "llama31_response_sft": {
+      "apigen_call_recall": 0.0,
+      "apigen_response_recall": 1.0,
+      "apigen_decision_accuracy": 0.5,
+      "apigen_over_calling_rate": 0.0,
+      "when2call_mcq_accuracy": 0.148,
+      "bfcl_overall_accuracy": 0.3474
+    },
+    "llama31_toolcall_sft": {
+      "apigen_call_recall": 1.0,
+      "apigen_response_recall": 0.0,
+      "apigen_decision_accuracy": 0.5,
+      "apigen_over_calling_rate": 1.0,
+      "when2call_mcq_accuracy": 0.338,
+      "bfcl_overall_accuracy": 0.4529
+    }
+  }
+}

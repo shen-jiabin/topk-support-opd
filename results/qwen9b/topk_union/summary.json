@@ -1,0 +1,421 @@
+{
+  "experiment": "teacher_student_topk_union",
+  "seeds": [
+    42,
+    44,
+    60
+  ],
+  "verification": {
+    "source_counts": {
+      "apigen_mt_decision_points.jsonl": 4000,
+      "bfcl_irrelevance.jsonl": 240,
+      "bfcl_live_irrelevance.jsonl": 884,
+      "bfcl_live_multiple.jsonl": 1053,
+      "bfcl_live_simple.jsonl": 258,
+      "bfcl_multiple.jsonl": 200,
+      "bfcl_parallel.jsonl": 200,
+      "bfcl_simple_python.jsonl": 400,
+      "when2call_llm_judge.jsonl": 300,
+      "when2call_mcq.jsonl": 1000
+    },
+    "seeds": {
+      "42": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "44": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "60": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      }
+    }
+  },
+  "training_support": {
+    "per_seed": {
+      "42": {
+        "union_teacher_support_size_mean": 32.0,
+        "union_support_size_mean": 38.97153862742947,
+        "union_student_overlap_count_mean": 25.0284614084326,
+        "union_student_extra_count_mean": 6.9715385646394985,
+        "union_student_extra_rate": 0.21786057965517241,
+        "union_teacher_mass_mean": 0.9999613765203762
+      },
+      "44": {
+        "union_teacher_support_size_mean": 32.0,
+        "union_support_size_mean": 38.83295469373041,
+        "union_student_overlap_count_mean": 25.16704544413793,
+        "union_student_extra_count_mean": 6.832954650721003,
+        "union_student_extra_rate": 0.21352983210031348,
+        "union_teacher_mass_mean": 0.9999585884952978
+      },
+      "60": {
+        "union_teacher_support_size_mean": 32.0,
+        "union_support_size_mean": 38.849629752068964,
+        "union_student_overlap_count_mean": 25.15037046893417,
+        "union_student_extra_count_mean": 6.8496297252351095,
+        "union_student_extra_rate": 0.21405092752351096,
+        "union_teacher_mass_mean": 0.999963649184953
+      }
+    },
+    "aggregate": {
+      "union_teacher_support_size_mean": {
+        "mean": 32.0,
+        "std": 0.0
+      },
+      "union_support_size_mean": {
+        "mean": 38.88470769107628,
+        "std": 0.07565859517349686
+      },
+      "union_student_overlap_count_mean": {
+        "mean": 25.115292440501566,
+        "std": 0.07565867298025261
+      },
+      "union_student_extra_count_mean": {
+        "mean": 6.884707646865204,
+        "std": 0.07565858007296661
+      },
+      "union_student_extra_rate": {
+        "mean": 0.21514711309299894,
+        "std": 0.0023643309197412367
+      },
+      "union_teacher_mass_mean": {
+        "mean": 0.9999612047335423,
+        "std": 2.5347145763492596e-06
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "method": "vanilla",
+      "seed": 42,
+      "apigen_call_recall": 0.914,
+      "apigen_response_recall": 0.8635,
+      "apigen_over_calling": 0.1365,
+      "apigen_decision_accuracy": 0.8888,
+      "when2call_mcq_accuracy": 0.649,
+      "bfcl_single_accuracy": 0.7985,
+      "bfcl_calls_per_turn": 1.4939413265306123,
+      "bfcl_loop_rate_3": 0.14764030612244897,
+      "bfcl_loop_rate_5": 0.08609693877551021,
+      "bfcl_repeat_same_call": 0.16670224119530416,
+      "bfcl_non_tool_final_rate": 0.8957270408163265,
+      "e1_call_recall": 0.9195,
+      "e1_response_recall": 0.861,
+      "e1_over_calling": 0.139,
+      "e1_decision_accuracy": 0.89025,
+      "e1_boundary_auc": 0.97178775,
+      "bfcl_official_execution": 0.07625,
+      "bfcl_joint_strict": 0.07375,
+      "bfcl_required_turn_call": 0.9287812041116006,
+      "bfcl_empty_gt_no_call": 0.38106796116504854
+    },
+    {
+      "method": "union",
+      "seed": 42,
+      "apigen_call_recall": 0.892,
+      "apigen_response_recall": 0.923,
+      "apigen_over_calling": 0.077,
+      "apigen_decision_accuracy": 0.9075,
+      "when2call_mcq_accuracy": 0.684,
+      "bfcl_single_accuracy": 0.826,
+      "bfcl_calls_per_turn": 1.130420918367347,
+      "bfcl_loop_rate_3": 0.08450255102040816,
+      "bfcl_loop_rate_5": 0.035076530612244895,
+      "bfcl_repeat_same_call": 0.09421720733427362,
+      "bfcl_non_tool_final_rate": 0.9212372448979592,
+      "e1_call_recall": 0.9045,
+      "e1_response_recall": 0.9155,
+      "e1_over_calling": 0.08450000000000002,
+      "e1_decision_accuracy": 0.91,
+      "e1_boundary_auc": 0.97637125,
+      "bfcl_official_execution": 0.04,
+      "bfcl_joint_strict": 0.04,
+      "bfcl_required_turn_call": 0.8046989720998532,
+      "bfcl_empty_gt_no_call": 0.5315533980582524
+    },
+    {
+      "method": "vanilla",
+      "seed": 44,
+      "apigen_call_recall": 0.9315,
+      "apigen_response_recall": 0.835,
+      "apigen_over_calling": 0.165,
+      "apigen_decision_accuracy": 0.8832,
+      "when2call_mcq_accuracy": 0.668,
+      "bfcl_single_accuracy": 0.77,
+      "bfcl_calls_per_turn": 1.6457270408163265,
+      "bfcl_loop_rate_3": 0.18239795918367346,
+      "bfcl_loop_rate_5": 0.12404336734693877,
+      "bfcl_repeat_same_call": 0.24588258089517534,
+      "bfcl_non_tool_final_rate": 0.7920918367346939,
+      "e1_call_recall": 0.928,
+      "e1_response_recall": 0.838,
+      "e1_over_calling": 0.16200000000000003,
+      "e1_decision_accuracy": 0.883,
+      "e1_boundary_auc": 0.96840975,
+      "bfcl_official_execution": 0.07,
+      "bfcl_joint_strict": 0.07,
+      "bfcl_required_turn_call": 0.9258443465491923,
+      "bfcl_empty_gt_no_call": 0.3786407766990291
+    },
+    {
+      "method": "union",
+      "seed": 44,
+      "apigen_call_recall": 0.8525,
+      "apigen_response_recall": 0.9335,
+      "apigen_over_calling": 0.0665,
+      "apigen_decision_accuracy": 0.893,
+      "when2call_mcq_accuracy": 0.693,
+      "bfcl_single_accuracy": 0.8108,
+      "bfcl_calls_per_turn": 1.0564413265306123,
+      "bfcl_loop_rate_3": 0.07047193877551021,
+      "bfcl_loop_rate_5": 0.026785714285714284,
+      "bfcl_repeat_same_call": 0.07787503773015395,
+      "bfcl_non_tool_final_rate": 0.9304846938775511,
+      "e1_call_recall": 0.896,
+      "e1_response_recall": 0.9185,
+      "e1_over_calling": 0.08150000000000002,
+      "e1_decision_accuracy": 0.90725,
+      "e1_boundary_auc": 0.976249,
+      "bfcl_official_execution": 0.04,
+      "bfcl_joint_strict": 0.03875,
+      "bfcl_required_turn_call": 0.7929515418502202,
+      "bfcl_empty_gt_no_call": 0.5218446601941747
+    },
+    {
+      "method": "vanilla",
+      "seed": 60,
+      "apigen_call_recall": 0.898,
+      "apigen_response_recall": 0.8755,
+      "apigen_over_calling": 0.1245,
+      "apigen_decision_accuracy": 0.8868,
+      "when2call_mcq_accuracy": 0.65,
+      "bfcl_single_accuracy": 0.8009,
+      "bfcl_calls_per_turn": 1.4040178571428572,
+      "bfcl_loop_rate_3": 0.12244897959183673,
+      "bfcl_loop_rate_5": 0.0545280612244898,
+      "bfcl_repeat_same_call": 0.119464001816943,
+      "bfcl_non_tool_final_rate": 0.9314413265306123,
+      "e1_call_recall": 0.904,
+      "e1_response_recall": 0.867,
+      "e1_over_calling": 0.133,
+      "e1_decision_accuracy": 0.8855,
+      "e1_boundary_auc": 0.967344,
+      "bfcl_official_execution": 0.07125,
+      "bfcl_joint_strict": 0.0675,
+      "bfcl_required_turn_call": 0.9324522760646109,
+      "bfcl_empty_gt_no_call": 0.3713592233009709
+    },
+    {
+      "method": "union",
+      "seed": 60,
+      "apigen_call_recall": 0.866,
+      "apigen_response_recall": 0.922,
+      "apigen_over_calling": 0.078,
+      "apigen_decision_accuracy": 0.894,
+      "when2call_mcq_accuracy": 0.671,
+      "bfcl_single_accuracy": 0.809,
+      "bfcl_calls_per_turn": 1.1683673469387754,
+      "bfcl_loop_rate_3": 0.08641581632653061,
+      "bfcl_loop_rate_5": 0.036033163265306124,
+      "bfcl_repeat_same_call": 0.09579694323144104,
+      "bfcl_non_tool_final_rate": 0.9186862244897959,
+      "e1_call_recall": 0.916,
+      "e1_response_recall": 0.9045,
+      "e1_over_calling": 0.09550000000000003,
+      "e1_decision_accuracy": 0.91025,
+      "e1_boundary_auc": 0.97528825,
+      "bfcl_official_execution": 0.0475,
+      "bfcl_joint_strict": 0.045,
+      "bfcl_required_turn_call": 0.8388399412628488,
+      "bfcl_empty_gt_no_call": 0.49514563106796117
+    }
+  ],
+  "aggregate": [
+    {
+      "metric": "apigen_call_recall",
+      "vanilla_mean": 0.9145,
+      "vanilla_std": 0.016755596080116026,
+      "union_mean": 0.8701666666666666,
+      "union_std": 0.02007693535710401,
+      "matched_delta_mean": -0.044333333333333336,
+      "matched_delta_std": 0.030435724623102553
+    },
+    {
+      "metric": "apigen_response_recall",
+      "vanilla_mean": 0.858,
+      "vanilla_std": 0.02080264406271472,
+      "union_mean": 0.9261666666666667,
+      "union_std": 0.006370504951205438,
+      "matched_delta_mean": 0.06816666666666671,
+      "matched_delta_std": 0.027061657993059707
+    },
+    {
+      "metric": "apigen_over_calling",
+      "vanilla_mean": 0.14200000000000002,
+      "vanilla_std": 0.020802644062714724,
+      "union_mean": 0.07383333333333333,
+      "union_std": 0.0063705049512054615,
+      "matched_delta_mean": -0.06816666666666667,
+      "matched_delta_std": 0.027061657993059728
+    },
+    {
+      "metric": "apigen_decision_accuracy",
+      "vanilla_mean": 0.8862666666666666,
+      "vanilla_std": 0.0028378395538390614,
+      "union_mean": 0.8981666666666667,
+      "union_std": 0.008098353742170869,
+      "matched_delta_mean": 0.011899999999999985,
+      "matched_delta_std": 0.006030754513325807
+    },
+    {
+      "metric": "when2call_mcq_accuracy",
+      "vanilla_mean": 0.6556666666666667,
+      "vanilla_std": 0.010692676621563637,
+      "union_mean": 0.6826666666666666,
+      "union_std": 0.011060440015357996,
+      "matched_delta_mean": 0.026999999999999986,
+      "matched_delta_std": 0.007211102550928001
+    },
+    {
+      "metric": "bfcl_single_accuracy",
+      "vanilla_mean": 0.7898,
+      "vanilla_std": 0.017189240820932115,
+      "union_mean": 0.8152666666666667,
+      "union_std": 0.009338807918215937,
+      "matched_delta_mean": 0.025466666666666676,
+      "matched_delta_std": 0.01644455330294291
+    },
+    {
+      "metric": "bfcl_calls_per_turn",
+      "vanilla_mean": 1.514562074829932,
+      "vanilla_std": 0.12216686872201336,
+      "union_mean": 1.1184098639455782,
+      "union_std": 0.05692150369011834,
+      "matched_delta_mean": -0.39615221088435376,
+      "matched_delta_std": 0.17906169412547585
+    },
+    {
+      "metric": "bfcl_loop_rate_3",
+      "vanilla_mean": 0.15082908163265304,
+      "vanilla_std": 0.03010143278095699,
+      "union_mean": 0.08046343537414966,
+      "union_std": 0.008705610216600025,
+      "matched_delta_mean": -0.07036564625850339,
+      "matched_delta_std": 0.03845924140247416
+    },
+    {
+      "metric": "bfcl_loop_rate_5",
+      "vanilla_mean": 0.08822278911564627,
+      "vanilla_std": 0.03480637694555324,
+      "union_mean": 0.03263180272108843,
+      "union_std": 0.00508540549060616,
+      "matched_delta_mean": -0.055590986394557826,
+      "matched_delta_std": 0.03957979960588845
+    },
+    {
+      "metric": "bfcl_repeat_same_call",
+      "vanilla_mean": 0.17734960796914084,
+      "vanilla_std": 0.06387831477467351,
+      "union_mean": 0.08929639609862287,
+      "union_std": 0.009922674115980338,
+      "matched_delta_mean": -0.08805321187051797,
+      "matched_delta_std": 0.07341879866263093
+    },
+    {
+      "metric": "bfcl_non_tool_final_rate",
+      "vanilla_mean": 0.8730867346938775,
+      "vanilla_std": 0.07238098971818735,
+      "union_mean": 0.923469387755102,
+      "union_std": 0.006207883397299713,
+      "matched_delta_mean": 0.050382653061224504,
+      "matched_delta_std": 0.07858374787466658
+    },
+    {
+      "metric": "e1_call_recall",
+      "vanilla_mean": 0.9171666666666667,
+      "vanilla_std": 0.012168949557514545,
+      "union_mean": 0.9055,
+      "union_std": 0.010037429949942377,
+      "matched_delta_mean": -0.011666666666666678,
+      "matched_delta_std": 0.022188585654190178
+    },
+    {
+      "metric": "e1_response_recall",
+      "vanilla_mean": 0.8553333333333333,
+      "vanilla_std": 0.015307950004273393,
+      "union_mean": 0.9128333333333333,
+      "union_std": 0.007371114795832,
+      "matched_delta_mean": 0.057499999999999996,
+      "matched_delta_std": 0.021656407827707735
+    },
+    {
+      "metric": "e1_over_calling",
+      "vanilla_mean": 0.1446666666666667,
+      "vanilla_std": 0.015307950004273393,
+      "union_mean": 0.08716666666666668,
+      "union_std": 0.007371114795832,
+      "matched_delta_mean": -0.057499999999999996,
+      "matched_delta_std": 0.021656407827707735
+    },
+    {
+      "metric": "e1_decision_accuracy",
+      "vanilla_mean": 0.88625,
+      "vanilla_std": 0.0036827299656640527,
+      "union_mean": 0.9091666666666667,
+      "union_std": 0.0016645820296198567,
+      "matched_delta_mean": 0.022916666666666696,
+      "matched_delta_std": 0.00275378527364304
+    },
+    {
+      "metric": "e1_boundary_auc",
+      "vanilla_mean": 0.9691805,
+      "vanilla_std": 0.002319972022999402,
+      "union_mean": 0.9759695,
+      "union_std": 0.0005931377896408565,
+      "matched_delta_mean": 0.006789000000000045,
+      "matched_delta_std": 0.0019107404160429277
+    },
+    {
+      "metric": "bfcl_official_execution",
+      "vanilla_mean": 0.0725,
+      "vanilla_std": 0.003307189138830736,
+      "union_mean": 0.0425,
+      "union_std": 0.004330127018922193,
+      "matched_delta_mean": -0.03,
+      "matched_delta_std": 0.006250000000000002
+    },
+    {
+      "metric": "bfcl_joint_strict",
+      "vanilla_mean": 0.07041666666666667,
+      "vanilla_std": 0.0031457643480294743,
+      "union_mean": 0.04125,
+      "union_std": 0.003307189138830737,
+      "matched_delta_mean": -0.02916666666666667,
+      "matched_delta_std": 0.0059072695328157565
+    },
+    {
+      "metric": "bfcl_required_turn_call",
+      "vanilla_mean": 0.9290259422418012,
+      "vanilla_std": 0.003310756059341358,
+      "union_mean": 0.812163485070974,
+      "union_std": 0.02383748131798442,
+      "matched_delta_mean": -0.11686245717082722,
+      "matched_delta_std": 0.020611469874843802
+    },
+    {
+      "metric": "bfcl_empty_gt_no_call",
+      "vanilla_mean": 0.37702265372168287,
+      "vanilla_std": 0.00505258737734498,
+      "union_mean": 0.5161812297734628,
+      "union_std": 0.018853042391150546,
+      "matched_delta_mean": 0.13915857605177992,
+      "matched_delta_std": 0.013801555104556613
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local data and training outputs
+data/raw/
+data/downloads/
+data/processed/
+data/sampled/
+ckpt/
+checkpoints/
+outputs/
+logs/
+wandb/
+runs/
+tensorboard/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Evaluation outputs
+results/**/rollouts.jsonl
+results/**/*.jsonl
+!results/**/summary.json
+
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+paper/en-arxiv/main.pdf

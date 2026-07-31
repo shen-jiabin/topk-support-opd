@@ -1,0 +1,483 @@
+{
+  "experiment": "support_controls",
+  "seeds": [
+    42,
+    44,
+    60
+  ],
+  "verification": {
+    "source_counts": {
+      "apigen_mt_decision_points.jsonl": 4000,
+      "bfcl_irrelevance.jsonl": 240,
+      "bfcl_live_irrelevance.jsonl": 884,
+      "bfcl_live_multiple.jsonl": 1053,
+      "bfcl_live_simple.jsonl": 258,
+      "bfcl_multiple.jsonl": 200,
+      "bfcl_parallel.jsonl": 200,
+      "bfcl_simple_python.jsonl": 400,
+      "when2call_llm_judge.jsonl": 300,
+      "when2call_mcq.jsonl": 1000
+    },
+    "runs": {
+      "gkd_replacebo_seed42": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "gkd_replacebo_seed44": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "gkd_replacebo_seed60": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "gkd_logit_penalty_seed42": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "gkd_logit_penalty_seed44": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      },
+      "gkd_logit_penalty_seed60": {
+        "single_turn_total": 8535,
+        "bfcl_multiturn_tasks": 800,
+        "e1_test_examples": 4000
+      }
+    }
+  },
+  "aggregate": [
+    {
+      "method": "vanilla",
+      "n_seeds": 3,
+      "apigen_call_recall_mean": 0.9145,
+      "apigen_call_recall_std": 0.016755596080116026,
+      "apigen_response_recall_mean": 0.858,
+      "apigen_response_recall_std": 0.02080264406271472,
+      "apigen_over_calling_mean": 0.14200000000000002,
+      "apigen_over_calling_std": 0.020802644062714724,
+      "apigen_decision_accuracy_mean": 0.8862666666666666,
+      "apigen_decision_accuracy_std": 0.0028378395538390614,
+      "when2call_mcq_accuracy_mean": 0.6556666666666667,
+      "when2call_mcq_accuracy_std": 0.010692676621563637,
+      "bfcl_single_accuracy_mean": 0.7898,
+      "bfcl_single_accuracy_std": 0.017189240820932115,
+      "bfcl_calls_per_turn_mean": 1.514562074829932,
+      "bfcl_calls_per_turn_std": 0.12216686872201336,
+      "bfcl_loop_rate_3_mean": 0.15082908163265304,
+      "bfcl_loop_rate_3_std": 0.03010143278095699,
+      "bfcl_repeat_same_call_mean": 0.17734960796914084,
+      "bfcl_repeat_same_call_std": 0.06387831477467351,
+      "e1_call_recall_mean": 0.9171666666666667,
+      "e1_call_recall_std": 0.012168949557514545,
+      "e1_response_entry_error_mean": 0.1446666666666667,
+      "e1_response_entry_error_std": 0.015307950004273393,
+      "e1_decision_accuracy_mean": 0.88625,
+      "e1_decision_accuracy_std": 0.0036827299656640527,
+      "e1_boundary_auc_mean": 0.9691805,
+      "e1_boundary_auc_std": 0.002319972022999402,
+      "bfcl_official_execution_mean": 0.0725,
+      "bfcl_official_execution_std": 0.003307189138830736,
+      "bfcl_joint_strict_mean": 0.07041666666666667,
+      "bfcl_joint_strict_std": 0.0031457643480294743,
+      "bfcl_required_turn_call_mean": 0.9290259422418012,
+      "bfcl_required_turn_call_std": 0.003310756059341358,
+      "bfcl_empty_gt_no_call_mean": 0.37702265372168287,
+      "bfcl_empty_gt_no_call_std": 0.00505258737734498
+    },
+    {
+      "method": "placebo",
+      "n_seeds": 3,
+      "apigen_call_recall_mean": 0.9036666666666667,
+      "apigen_call_recall_std": 0.023115651263447765,
+      "apigen_response_recall_mean": 0.8674999999999999,
+      "apigen_response_recall_std": 0.01956399754651385,
+      "apigen_over_calling_mean": 0.1325,
+      "apigen_over_calling_std": 0.019563997546513855,
+      "apigen_decision_accuracy_mean": 0.8855999999999999,
+      "apigen_decision_accuracy_std": 0.00570350769263972,
+      "when2call_mcq_accuracy_mean": 0.6853333333333333,
+      "when2call_mcq_accuracy_std": 0.009237604307033956,
+      "bfcl_single_accuracy_mean": 0.7895,
+      "bfcl_single_accuracy_std": 0.004423799272118907,
+      "bfcl_calls_per_turn_mean": 1.3460884353741498,
+      "bfcl_calls_per_turn_std": 0.020920732869816456,
+      "bfcl_loop_rate_3_mean": 0.12436224489795918,
+      "bfcl_loop_rate_3_std": 0.014092078950245127,
+      "bfcl_repeat_same_call_mean": 0.1507321215186021,
+      "bfcl_repeat_same_call_std": 0.04053154230390213,
+      "e1_call_recall_mean": 0.913,
+      "e1_call_recall_std": 0.010037429949942372,
+      "e1_response_entry_error_mean": 0.13366666666666668,
+      "e1_response_entry_error_std": 0.011015141094572214,
+      "e1_decision_accuracy_mean": 0.8896666666666666,
+      "e1_decision_accuracy_std": 0.004639055219905583,
+      "e1_boundary_auc_mean": 0.96949525,
+      "e1_boundary_auc_std": 0.0036431038535155672,
+      "bfcl_official_execution_mean": 0.05291666666666667,
+      "bfcl_official_execution_std": 0.006414501799308604,
+      "bfcl_joint_strict_mean": 0.049166666666666664,
+      "bfcl_joint_strict_std": 0.004018187817080398,
+      "bfcl_required_turn_call_mean": 0.8663729809104258,
+      "bfcl_required_turn_call_std": 0.04062136914426745,
+      "bfcl_empty_gt_no_call_mean": 0.406957928802589,
+      "bfcl_empty_gt_no_call_std": 0.08551592402410234
+    },
+    {
+      "method": "penalty",
+      "n_seeds": 3,
+      "apigen_call_recall_mean": 0.904,
+      "apigen_call_recall_std": 0.020475595229443307,
+      "apigen_response_recall_mean": 0.8706666666666667,
+      "apigen_response_recall_std": 0.011405408073950397,
+      "apigen_over_calling_mean": 0.12933333333333336,
+      "apigen_over_calling_std": 0.01140540807395042,
+      "apigen_decision_accuracy_mean": 0.8873333333333333,
+      "apigen_decision_accuracy_std": 0.004875790534193733,
+      "when2call_mcq_accuracy_mean": 0.6766666666666666,
+      "when2call_mcq_accuracy_std": 0.029263173671584757,
+      "bfcl_single_accuracy_mean": 0.7853,
+      "bfcl_single_accuracy_std": 0.012128066622508316,
+      "bfcl_calls_per_turn_mean": 1.3769132653061225,
+      "bfcl_calls_per_turn_std": 0.05766924974769389,
+      "bfcl_loop_rate_3_mean": 0.12935799319727892,
+      "bfcl_loop_rate_3_std": 0.013871478904292273,
+      "bfcl_repeat_same_call_mean": 0.15027886074036137,
+      "bfcl_repeat_same_call_std": 0.03127886333467561,
+      "e1_call_recall_mean": 0.9111666666666667,
+      "e1_call_recall_std": 0.013382202110763903,
+      "e1_response_entry_error_mean": 0.12666666666666668,
+      "e1_response_entry_error_std": 0.007234178138070241,
+      "e1_decision_accuracy_mean": 0.89225,
+      "e1_decision_accuracy_std": 0.003249999999999975,
+      "e1_boundary_auc_mean": 0.9707885,
+      "e1_boundary_auc_std": 0.0033174630367194657,
+      "bfcl_official_execution_mean": 0.051666666666666666,
+      "bfcl_official_execution_std": 0.0007216878364870329,
+      "bfcl_joint_strict_mean": 0.04958333333333333,
+      "bfcl_joint_strict_std": 0.0007216878364870329,
+      "bfcl_required_turn_call_mean": 0.8795888399412628,
+      "bfcl_required_turn_call_std": 0.0009712743432689678,
+      "bfcl_empty_gt_no_call_mean": 0.3996763754045307,
+      "bfcl_empty_gt_no_call_std": 0.022552362240722247
+    },
+    {
+      "method": "all_position",
+      "n_seeds": 3,
+      "apigen_call_recall_mean": 0.7906666666666666,
+      "apigen_call_recall_std": 0.017322913534776267,
+      "apigen_response_recall_mean": 0.9626666666666667,
+      "apigen_response_recall_std": 0.005057996968497859,
+      "apigen_over_calling_mean": 0.037333333333333336,
+      "apigen_over_calling_std": 0.0050579969684978405,
+      "apigen_decision_accuracy_mean": 0.8766666666666666,
+      "apigen_decision_accuracy_std": 0.009358596760910947,
+      "when2call_mcq_accuracy_mean": 0.6773333333333333,
+      "when2call_mcq_accuracy_std": 0.012662279942148398,
+      "bfcl_single_accuracy_mean": 0.7810333333333334,
+      "bfcl_single_accuracy_std": 0.015573802789727791,
+      "bfcl_calls_per_turn_mean": 0.9752338435374149,
+      "bfcl_calls_per_turn_std": 0.045265264597422715,
+      "bfcl_loop_rate_3_mean": 0.06823979591836735,
+      "bfcl_loop_rate_3_std": 0.0022092484790419377,
+      "bfcl_repeat_same_call_mean": 0.0712791085865456,
+      "bfcl_repeat_same_call_std": 0.010562433437640741,
+      "e1_call_recall_mean": 0.813,
+      "e1_call_recall_std": 0.005074445782546109,
+      "e1_response_entry_error_mean": 0.03633333333333333,
+      "e1_response_entry_error_std": 0.0023629078131263376,
+      "e1_decision_accuracy_mean": 0.8883333333333333,
+      "e1_decision_accuracy_std": 0.003591076904402565,
+      "e1_boundary_auc_mean": 0.9725083333333333,
+      "e1_boundary_auc_std": 0.0009857424021179877,
+      "bfcl_official_execution_mean": 0.03375,
+      "bfcl_official_execution_std": 0.004999999999999999,
+      "bfcl_joint_strict_mean": 0.03375,
+      "bfcl_joint_strict_std": 0.004999999999999999,
+      "bfcl_required_turn_call_mean": 0.7323788546255506,
+      "bfcl_required_turn_call_std": 0.04616947690496983,
+      "bfcl_empty_gt_no_call_mean": 0.6148867313915858,
+      "bfcl_empty_gt_no_call_std": 0.04543008136364554
+    }
+  ],
+  "matched_delta": [
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "apigen_call_recall",
+      "matched_delta_mean": -0.010833333333333325,
+      "matched_delta_std": 0.006525590650150668
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "apigen_response_recall",
+      "matched_delta_mean": 0.00949999999999999,
+      "matched_delta_std": 0.007762087348129936
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "apigen_over_calling",
+      "matched_delta_mean": -0.009500000000000008,
+      "matched_delta_std": 0.007762087348130019
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "apigen_decision_accuracy",
+      "matched_delta_mean": -0.0006666666666667043,
+      "matched_delta_std": 0.0057812916665165555
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "when2call_mcq_accuracy",
+      "matched_delta_mean": 0.029666666666666657,
+      "matched_delta_std": 0.0015275252316520086
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "bfcl_single_accuracy",
+      "matched_delta_mean": -0.00029999999999996696,
+      "matched_delta_std": 0.016403658128600417
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "bfcl_calls_per_turn",
+      "matched_delta_mean": -0.16847363945578228,
+      "matched_delta_std": 0.11465602894770047
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "bfcl_loop_rate_3",
+      "matched_delta_mean": -0.026466836734693872,
+      "matched_delta_std": 0.017959346735113162
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "bfcl_repeat_same_call",
+      "matched_delta_mean": -0.026617486450538724,
+      "matched_delta_std": 0.025115978962282983
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "e1_call_recall",
+      "matched_delta_mean": -0.004166666666666689,
+      "matched_delta_std": 0.003511884584284197
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "e1_response_entry_error",
+      "matched_delta_mean": -0.01100000000000001,
+      "matched_delta_std": 0.009539392014169465
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "e1_decision_accuracy",
+      "matched_delta_mean": 0.0034166666666666603,
+      "matched_delta_std": 0.003329164059239669
+    },
+    {
+      "candidate": "placebo",
+      "baseline": "vanilla",
+      "metric": "e1_boundary_auc",
+      "matched_delta_mean": 0.0003147500000000303,
+      "matched_delta_std": 0.0020685867911451137
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "apigen_call_recall",
+      "matched_delta_mean": -0.010500000000000028,
+      "matched_delta_std": 0.008888194417315578
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "apigen_response_recall",
+      "matched_delta_mean": 0.012666666666666715,
+      "matched_delta_std": 0.011184066046538441
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "apigen_over_calling",
+      "matched_delta_mean": -0.012666666666666665,
+      "matched_delta_std": 0.01118406604653841
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "apigen_decision_accuracy",
+      "matched_delta_mean": 0.0010666666666666602,
+      "matched_delta_std": 0.005586889414811552
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "when2call_mcq_accuracy",
+      "matched_delta_mean": 0.02099999999999998,
+      "matched_delta_std": 0.03377869150810904
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "bfcl_single_accuracy",
+      "matched_delta_mean": -0.004499999999999986,
+      "matched_delta_std": 0.005242136968832409
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "bfcl_calls_per_turn",
+      "matched_delta_mean": -0.13764880952380953,
+      "matched_delta_std": 0.06683230231122674
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "bfcl_loop_rate_3",
+      "matched_delta_mean": -0.02147108843537414,
+      "matched_delta_std": 0.016354201346756983
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "bfcl_repeat_same_call",
+      "matched_delta_mean": -0.02707074722877947,
+      "matched_delta_std": 0.03318845198695225
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "e1_call_recall",
+      "matched_delta_mean": -0.006000000000000005,
+      "matched_delta_std": 0.005291502622129186
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "e1_response_entry_error",
+      "matched_delta_mean": -0.018000000000000016,
+      "matched_delta_std": 0.008185352771872458
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "e1_decision_accuracy",
+      "matched_delta_mean": 0.006000000000000005,
+      "matched_delta_std": 0.005678908345800235
+    },
+    {
+      "candidate": "penalty",
+      "baseline": "vanilla",
+      "metric": "e1_boundary_auc",
+      "matched_delta_mean": 0.0016080000000000538,
+      "matched_delta_std": 0.0021223569887038334
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "apigen_call_recall",
+      "matched_delta_mean": -0.12383333333333335,
+      "matched_delta_std": 0.002081665999466117
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "apigen_response_recall",
+      "matched_delta_mean": 0.10466666666666669,
+      "matched_delta_std": 0.02050203241957567
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "apigen_over_calling",
+      "matched_delta_mean": -0.10466666666666667,
+      "matched_delta_std": 0.02050203241957571
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "apigen_decision_accuracy",
+      "matched_delta_mean": -0.009600000000000053,
+      "matched_delta_std": 0.01060990103629624
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "when2call_mcq_accuracy",
+      "matched_delta_mean": 0.021666666666666685,
+      "matched_delta_std": 0.014153915830374777
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "bfcl_single_accuracy",
+      "matched_delta_mean": -0.008766666666666626,
+      "matched_delta_std": 0.006071518206621233
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "bfcl_calls_per_turn",
+      "matched_delta_mean": -0.5393282312925171,
+      "matched_delta_std": 0.16560964274108236
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "bfcl_loop_rate_3",
+      "matched_delta_mean": -0.08258928571428571,
+      "matched_delta_std": 0.028326307649794453
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "bfcl_repeat_same_call",
+      "matched_delta_mean": -0.10607049938259523,
+      "matched_delta_std": 0.05442367614913085
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "e1_call_recall",
+      "matched_delta_mean": -0.1041666666666667,
+      "matched_delta_std": 0.007094598884597594
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "e1_response_entry_error",
+      "matched_delta_mean": -0.10833333333333335,
+      "matched_delta_std": 0.016585636355995952
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "e1_decision_accuracy",
+      "matched_delta_mean": 0.002083333333333363,
+      "matched_delta_std": 0.005137687547266099
+    },
+    {
+      "candidate": "all_position",
+      "baseline": "vanilla",
+      "metric": "e1_boundary_auc",
+      "matched_delta_mean": 0.003327833333333382,
+      "matched_delta_std": 0.0016910395163429375
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "protocol": {
+    "model_family": "Llama-3.1-8B-Instruct",
+    "entry_prefix": "{\"name",
+    "entry_prefix_token_ids": [
+      5018,
+      609
+    ],
+    "entry_token_id": 5018,
+    "unique_response_prompts": 500,
+    "teacher_student_pairs": 1500,
+    "student_seeds": [
+      42,
+      44,
+      60
+    ],
+    "ks": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "beta": 0.5
+  },
+  "teacher_unique_prompts": {
+    "pairs": 500,
+    "teacher_rank": {
+      "min": 10381,
+      "p50": 105952.5,
+      "p90": 122199.9,
+      "p95": 123286.95,
+      "p99": 125137.36,
+      "max": 127884
+    },
+    "student_rank": {
+      "p50": 2.0,
+      "p90": 6.0
+    },
+    "teacher_coverage": {
+      "k32": 0.0,
+      "k64": 0.0,
+      "k128": 0.0,
+      "k256": 0.0
+    },
+    "student_coverage": {
+      "k32": 0.992,
+      "k64": 0.996,
+      "k128": 0.998,
+      "k256": 1.0
+    },
+    "teacher_mass": {
+      "k32": 0.9997695989608765,
+      "k64": 0.9998992838859558,
+      "k128": 0.999946737408638,
+      "k256": 0.9999676724672317
+    },
+    "teacher_only_entry_descent": {
+      "k32": 0.0,
+      "k64": 0.0,
+      "k128": 0.0,
+      "k256": 0.0
+    },
+    "teacher_entry_prob_full_mean": 1.0420307918417968e-11,
+    "student_entry_prob_full_mean": 0.252265444689016,
+    "student_entry_top1_rate": 0.26,
+    "union32_entry_coverage": 0.992,
+    "union32_support_size_mean": 40.574,
+    "union32_teacher_mass_mean": 0.9997844779491425,
+    "union32_entry_descent_mean": -0.04840024189907851,
+    "full_entry_descent_mean": -0.048219358077875994
+  },
+  "pooled_pairs": {
+    "pairs": 1500,
+    "teacher_rank": {
+      "min": 10381,
+      "p50": 105952.5,
+      "p90": 122199.9,
+      "p95": 123286.95,
+      "p99": 125137.36,
+      "max": 127884
+    },
+    "student_rank": {
+      "p50": 2.0,
+      "p90": 7.0
+    },
+    "teacher_coverage": {
+      "k32": 0.0,
+      "k64": 0.0,
+      "k128": 0.0,
+      "k256": 0.0
+    },
+    "student_coverage": {
+      "k32": 0.9793333333333333,
+      "k64": 0.992,
+      "k128": 0.998,
+      "k256": 1.0
+    },
+    "teacher_mass": {
+      "k32": 0.9997695989608765,
+      "k64": 0.9998992838859558,
+      "k128": 0.999946737408638,
+      "k256": 0.9999676724672317
+    },
+    "teacher_only_entry_descent": {
+      "k32": 0.0,
+      "k64": 0.0,
+      "k128": 0.0,
+      "k256": 0.0
+    },
+    "teacher_entry_prob_full_mean": 1.042030791841797e-11,
+    "student_entry_prob_full_mean": 0.2424128493128698,
+    "student_entry_top1_rate": 0.246,
+    "union32_entry_coverage": 0.9793333333333333,
+    "union32_support_size_mean": 40.49466666666667,
+    "union32_teacher_mass_mean": 0.9997856347958247,
+    "union32_entry_descent_mean": -0.047204493152112684,
+    "full_entry_descent_mean": -0.047022136683669856
+  },
+  "per_student_seed": {
+    "42": {
+      "pairs": 500,
+      "teacher_rank": {
+        "min": 10381,
+        "p50": 105952.5,
+        "p90": 122199.9,
+        "p95": 123286.95,
+        "p99": 125137.36,
+        "max": 127884
+      },
+      "student_rank": {
+        "p50": 2.0,
+        "p90": 6.0
+      },
+      "teacher_coverage": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "student_coverage": {
+        "k32": 0.992,
+        "k64": 0.996,
+        "k128": 0.998,
+        "k256": 1.0
+      },
+      "teacher_mass": {
+        "k32": 0.9997695989608765,
+        "k64": 0.9998992838859558,
+        "k128": 0.999946737408638,
+        "k256": 0.9999676724672317
+      },
+      "teacher_only_entry_descent": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "teacher_entry_prob_full_mean": 1.0420307918417968e-11,
+      "student_entry_prob_full_mean": 0.252265444689016,
+      "student_entry_top1_rate": 0.26,
+      "union32_entry_coverage": 0.992,
+      "union32_support_size_mean": 40.574,
+      "union32_teacher_mass_mean": 0.9997844779491425,
+      "union32_entry_descent_mean": -0.04840024189907851,
+      "full_entry_descent_mean": -0.048219358077875994
+    },
+    "44": {
+      "pairs": 500,
+      "teacher_rank": {
+        "min": 10381,
+        "p50": 105952.5,
+        "p90": 122199.9,
+        "p95": 123286.95,
+        "p99": 125137.36,
+        "max": 127884
+      },
+      "student_rank": {
+        "p50": 2.0,
+        "p90": 7.0
+      },
+      "teacher_coverage": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "student_coverage": {
+        "k32": 0.976,
+        "k64": 0.992,
+        "k128": 0.998,
+        "k256": 1.0
+      },
+      "teacher_mass": {
+        "k32": 0.9997695989608765,
+        "k64": 0.9998992838859558,
+        "k128": 0.999946737408638,
+        "k256": 0.9999676724672317
+      },
+      "teacher_only_entry_descent": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "teacher_entry_prob_full_mean": 1.0420307918417968e-11,
+      "student_entry_prob_full_mean": 0.2429098066734179,
+      "student_entry_top1_rate": 0.24,
+      "union32_entry_coverage": 0.976,
+      "union32_support_size_mean": 40.528,
+      "union32_teacher_mass_mean": 0.9997858139276504,
+      "union32_entry_descent_mean": -0.04839373548663014,
+      "full_entry_descent_mean": -0.04821049411757867
+    },
+    "60": {
+      "pairs": 500,
+      "teacher_rank": {
+        "min": 10381,
+        "p50": 105952.5,
+        "p90": 122199.9,
+        "p95": 123286.95,
+        "p99": 125137.36,
+        "max": 127884
+      },
+      "student_rank": {
+        "p50": 3.0,
+        "p90": 12.0
+      },
+      "teacher_coverage": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "student_coverage": {
+        "k32": 0.97,
+        "k64": 0.988,
+        "k128": 0.998,
+        "k256": 1.0
+      },
+      "teacher_mass": {
+        "k32": 0.9997695989608765,
+        "k64": 0.9998992838859558,
+        "k128": 0.999946737408638,
+        "k256": 0.9999676724672317
+      },
+      "teacher_only_entry_descent": {
+        "k32": 0.0,
+        "k64": 0.0,
+        "k128": 0.0,
+        "k256": 0.0
+      },
+      "teacher_entry_prob_full_mean": 1.0420307918417968e-11,
+      "student_entry_prob_full_mean": 0.23206329657617544,
+      "student_entry_top1_rate": 0.238,
+      "union32_entry_coverage": 0.97,
+      "union32_support_size_mean": 40.382,
+      "union32_teacher_mass_mean": 0.9997866125106811,
+      "union32_entry_descent_mean": -0.0448195020706294,
+      "full_entry_descent_mean": -0.0446365578555549
+    }
+  },
+  "verdict": "Llama 复现了高概率质量覆盖下的决策入口 support omission；teacher/student union 显著恢复入口覆盖，机制链得到跨模型家族支持。"
+}

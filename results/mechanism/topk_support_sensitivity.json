@@ -1,0 +1,307 @@
+{
+  "scores": [
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/mode_mismatch_replay/topk_support_sensitivity/RUN_DIR_checkpoint-319/scores.jsonl",
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/mode_mismatch_replay/topk_support_sensitivity/v2-20260711-003517_checkpoint-319/scores.jsonl",
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/mode_mismatch_replay/topk_support_sensitivity/v1-20260710-233544_checkpoint-319/scores.jsonl"
+  ],
+  "ks": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "expected_per_run": 500,
+  "count": 1500,
+  "per_run": {
+    "RUN_DIR_checkpoint-319": {
+      "samples": 500,
+      "rank_quantiles": {
+        "min": 25,
+        "p50": 236.5,
+        "p90": 614.1,
+        "p95": 781.9499999999991,
+        "p99": 1086.02,
+        "max": 1243
+      },
+      "coverage": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_mass": {
+        "k32": 0.99989996612072,
+        "k64": 0.9999585362672806,
+        "k128": 0.9999781385660171,
+        "k256": 0.999987003326416
+      },
+      "tool_descent_mean": {
+        "k32": -2.251891535706818e-06,
+        "k64": -0.0012534238339358126,
+        "k128": -0.007529921190637652,
+        "k256": -0.018714262093066283
+      },
+      "negative_descent_rate": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_tool_prob_full_mean": 6.13822579877965e-08,
+      "student_tool_prob_full_mean": 0.15753540339563232,
+      "injected_tool_descent_mean": -0.036353005428071926,
+      "full_tool_descent_mean": -0.036169742505811425,
+      "injected_jsd_mean": 0.08339270271708665,
+      "full_jsd_mean": 0.08374314032753319,
+      "k128_gradient_recovery": 0.20818288074425226,
+      "recommend_k128_training": false
+    },
+    "v1-20260710-233544_checkpoint-319": {
+      "samples": 500,
+      "rank_quantiles": {
+        "min": 25,
+        "p50": 236.5,
+        "p90": 614.1,
+        "p95": 781.9499999999991,
+        "p99": 1086.02,
+        "max": 1243
+      },
+      "coverage": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_mass": {
+        "k32": 0.99989996612072,
+        "k64": 0.9999585362672806,
+        "k128": 0.9999781385660171,
+        "k256": 0.999987003326416
+      },
+      "tool_descent_mean": {
+        "k32": -5.0491599831730125e-06,
+        "k64": -0.0018327310821259744,
+        "k128": -0.009212255740954788,
+        "k256": -0.02048079594729279
+      },
+      "negative_descent_rate": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_tool_prob_full_mean": 6.13822579877965e-08,
+      "student_tool_prob_full_mean": 0.1535520470364172,
+      "injected_tool_descent_mean": -0.03809512640527646,
+      "full_tool_descent_mean": -0.037926953753831184,
+      "injected_jsd_mean": 0.07756828088335897,
+      "full_jsd_mean": 0.07792153111569496,
+      "k128_gradient_recovery": 0.24289469174740178,
+      "recommend_k128_training": false
+    },
+    "v2-20260711-003517_checkpoint-319": {
+      "samples": 500,
+      "rank_quantiles": {
+        "min": 25,
+        "p50": 236.5,
+        "p90": 614.1,
+        "p95": 781.9499999999991,
+        "p99": 1086.02,
+        "max": 1243
+      },
+      "coverage": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_mass": {
+        "k32": 0.99989996612072,
+        "k64": 0.9999585362672806,
+        "k128": 0.9999781385660171,
+        "k256": 0.999987003326416
+      },
+      "tool_descent_mean": {
+        "k32": -4.896819475106895e-06,
+        "k64": -0.0019120929406708455,
+        "k128": -0.009637597396807905,
+        "k256": -0.02282757051137196
+      },
+      "negative_descent_rate": {
+        "k32": 0.004,
+        "k64": 0.046,
+        "k128": 0.226,
+        "k256": 0.522
+      },
+      "teacher_tool_prob_full_mean": 6.13822579877965e-08,
+      "student_tool_prob_full_mean": 0.17859041522119515,
+      "injected_tool_descent_mean": -0.04290067977999388,
+      "full_tool_descent_mean": -0.042724241129559234,
+      "injected_jsd_mean": 0.09057505671438412,
+      "full_jsd_mean": 0.09091276144907169,
+      "k128_gradient_recovery": 0.22557679532756003,
+      "recommend_k128_training": false
+    }
+  },
+  "pooled": {
+    "samples": 1500,
+    "rank_quantiles": {
+      "min": 25,
+      "p50": 236.5,
+      "p90": 614.1000000000001,
+      "p95": 781.9499999999991,
+      "p99": 1086.02,
+      "max": 1243
+    },
+    "coverage": {
+      "k32": 0.004,
+      "k64": 0.046,
+      "k128": 0.226,
+      "k256": 0.522
+    },
+    "teacher_mass": {
+      "k32": 0.99989996612072,
+      "k64": 0.9999585362672806,
+      "k128": 0.9999781385660171,
+      "k256": 0.999987003326416
+    },
+    "tool_descent_mean": {
+      "k32": -4.065956997995575e-06,
+      "k64": -0.0016660826189108776,
+      "k128": -0.008793258109466781,
+      "k256": -0.020674209517243677
+    },
+    "negative_descent_rate": {
+      "k32": 0.004,
+      "k64": 0.046,
+      "k128": 0.226,
+      "k256": 0.522
+    },
+    "teacher_tool_prob_full_mean": 6.13822579877965e-08,
+    "student_tool_prob_full_mean": 0.16322595521774821,
+    "injected_tool_descent_mean": -0.03911627053778075,
+    "full_tool_descent_mean": -0.038940312463067284,
+    "injected_jsd_mean": 0.08384534677160992,
+    "full_jsd_mean": 0.08419247763076661,
+    "k128_gradient_recovery": 0.22581375323597355,
+    "recommend_k128_training": false
+  },
+  "by_entry_mode": {
+    "response": {
+      "samples": 1326,
+      "rank_quantiles": {
+        "min": 25,
+        "p50": 234.0,
+        "p90": 615.0,
+        "p95": 795.25,
+        "p99": 1081.75,
+        "max": 1243
+      },
+      "coverage": {
+        "k32": 0.004524886877828055,
+        "k64": 0.04600301659125189,
+        "k128": 0.2209653092006033,
+        "k256": 0.5301659125188537
+      },
+      "teacher_mass": {
+        "k32": 0.999935348289225,
+        "k64": 0.9999712218795966,
+        "k128": 0.9999845263015811,
+        "k256": 0.9999907420411549
+      },
+      "tool_descent_mean": {
+        "k32": -4.599498866510832e-06,
+        "k64": -0.0011910559677282167,
+        "k128": -0.0058660088149429515,
+        "k256": -0.015952743478347693
+      },
+      "negative_descent_rate": {
+        "k32": 0.004524886877828055,
+        "k64": 0.04600301659125189,
+        "k128": 0.2209653092006033,
+        "k256": 0.5301659125188537
+      },
+      "teacher_tool_prob_full_mean": 4.192819037941741e-08,
+      "student_tool_prob_full_mean": 0.09257408966403802,
+      "injected_tool_descent_mean": -0.02817940230719513,
+      "full_tool_descent_mean": -0.028078865204986706,
+      "injected_jsd_mean": 0.04490929515308309,
+      "full_jsd_mean": 0.045229599174457506,
+      "k128_gradient_recovery": 0.2089118905667587,
+      "recommend_k128_training": false
+    },
+    "tool_call": {
+      "samples": 174,
+      "rank_quantiles": {
+        "min": 39,
+        "p50": 256.0,
+        "p90": 584.0,
+        "p95": 699.0,
+        "p99": 1086.0,
+        "max": 1202
+      },
+      "coverage": {
+        "k32": 0.0,
+        "k64": 0.04597701149425287,
+        "k128": 0.26436781609195403,
+        "k256": 0.45977011494252873
+      },
+      "teacher_mass": {
+        "k32": 0.999630329595215,
+        "k64": 0.9998618631527342,
+        "k128": 0.9999294596156855,
+        "k256": 0.999958511741682
+      },
+      "tool_descent_mean": {
+        "k32": 0.0,
+        "k64": -0.005286113305509776,
+        "k128": -0.031100916526355278,
+        "k256": -0.056655036917106175
+      },
+      "negative_descent_rate": {
+        "k32": 0.0,
+        "k64": 0.04597701149425287,
+        "k128": 0.26436781609195403,
+        "k256": 0.45977011494252873
+      },
+      "teacher_tool_prob_full_mean": 2.0963566976199587e-07,
+      "student_tool_prob_full_mean": 0.7016418961615398,
+      "injected_tool_descent_mean": -0.12246274912258846,
+      "full_tool_descent_mean": -0.1217120312229227,
+      "injected_jsd_mean": 0.38056491255417635,
+      "full_jsd_mean": 0.3811164824185015,
+      "k128_gradient_recovery": 0.2555286951820903,
+      "recommend_k128_training": false
+    }
+  },
+  "paired_descent_delta_vs_full": {
+    "k32": {
+      "point": 0.038936246506069284,
+      "ci_low": 0.03656056596328824,
+      "ci_high": 0.041352033775911554
+    },
+    "k64": {
+      "point": 0.037274229844156404,
+      "ci_low": 0.034907020435087414,
+      "ci_high": 0.03959630265391214
+    },
+    "k128": {
+      "point": 0.0301470543536005,
+      "ci_low": 0.02796663324609114,
+      "ci_high": 0.03244583167074711
+    },
+    "k256": {
+      "point": 0.018266102945823603,
+      "ci_low": 0.01637910805766493,
+      "ci_high": 0.020142098951869313
+    },
+    "k32_plus_tool": {
+      "point": -0.00017595807471347294,
+      "ci_low": -0.00019405373876112055,
+      "ci_high": -0.00015810936626650877
+    }
+  },
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20260727,
+  "recommendation": "do not train K=128; teacher-only K=128 does not recover enough decision support"
+}

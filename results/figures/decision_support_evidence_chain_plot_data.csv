@@ -1,0 +1,16 @@
+call_recall_mean_pct,call_recall_seed_values_pct,call_recall_std_pct,coverage_pct,mean_pct,method,metric,over_calling_mean_pct,over_calling_seed_values_pct,over_calling_std_pct,panel,seed_values_pct,std_pct,support,teacher_mass_pct
+,,,0.4,,,,,,,support_audit,,,K=32,99.98999661207199
+,,,4.6,,,,,,,support_audit,,,K=64,99.99585362672806
+,,,22.6,,,,,,,support_audit,,,K=128,99.99781385660171
+,,,52.2,,,,,,,support_audit,,,K=256,99.9987003326416
+,,,100.0,,,,,,,support_audit,,,K=32+entry,
+,,,,14.466666666666669,Vanilla,E1 entry error,,,,temporal_scope,"[13.900000000000002, 16.200000000000003, 13.3]",1.530795000427339,,
+,,,,3.3999999999999995,First-position,E1 entry error,,,,temporal_scope,"[3.1000000000000028, 3.5499999999999976, 3.5499999999999976]",0.2598076211353286,,
+,,,,3.633333333333333,All-position,E1 entry error,,,,temporal_scope,"[3.4499999999999975, 3.5499999999999976, 3.9000000000000035]",0.23629078131263376,,
+,,,,14.2,Vanilla,Full-generation over-calling,,,,temporal_scope,"[13.65, 16.5, 12.45]",2.0802644062714726,,
+,,,,13.483333333333333,First-position,Full-generation over-calling,,,,temporal_scope,"[13.25, 12.35, 14.85]",1.2662279942148387,,
+,,,,3.7333333333333334,All-position,Full-generation over-calling,,,,temporal_scope,"[3.15, 4.0, 4.05]",0.5057996968497839,,
+91.45,"[91.4, 93.15, 89.8]",1.6755596080116082,,,Vanilla,,14.2,"[13.65, 16.5, 12.45]",2.0802644062714726,operating_point,,,,
+90.36666666666667,"[90.10000000000001, 92.80000000000001, 88.2]",2.3115651263447785,,,Placebo,,13.25,"[11.95, 15.5, 12.3]",1.9563997546513852,operating_point,,,,
+79.06666666666666,"[79.25, 80.7, 77.25]",1.7322913534776239,,,All-position,,3.7333333333333334,"[3.15, 4.0, 4.05]",0.5057996968497839,operating_point,,,,
+87.01666666666667,"[89.2, 85.25, 86.6]",2.0076935357104038,,,Top-K Union,,7.383333333333334,"[7.7, 6.65, 7.8]",0.6370504951205462,operating_point,,,,

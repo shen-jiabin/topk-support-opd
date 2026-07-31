@@ -1,0 +1,44 @@
+{
+  "models": [
+    {
+      "model": "llama31_base",
+      "label": "原始 Base",
+      "apigen_call_recall": 0.739,
+      "apigen_response_recall": 0.4035,
+      "apigen_decision_accuracy": 0.5713,
+      "apigen_over_calling_rate": 0.5965,
+      "when2call_mcq_accuracy": 0.461,
+      "bfcl_overall_accuracy": 0.4794
+    },
+    {
+      "model": "llama31_mixed_sft",
+      "label": "Mixed SFT",
+      "apigen_call_recall": 0.919,
+      "apigen_response_recall": 0.8975,
+      "apigen_decision_accuracy": 0.9083,
+      "apigen_over_calling_rate": 0.1025,
+      "when2call_mcq_accuracy": 0.378,
+      "bfcl_overall_accuracy": 0.4229
+    },
+    {
+      "model": "llama31_response_sft",
+      "label": "Response SFT（修复后）",
+      "apigen_call_recall": 0.0,
+      "apigen_response_recall": 1.0,
+      "apigen_decision_accuracy": 0.5,
+      "apigen_over_calling_rate": 0.0,
+      "when2call_mcq_accuracy": 0.148,
+      "bfcl_overall_accuracy": 0.3474
+    },
+    {
+      "model": "llama31_toolcall_sft",
+      "label": "Tool-call SFT",
+      "apigen_call_recall": 1.0,
+      "apigen_response_recall": 0.0,
+      "apigen_decision_accuracy": 0.5,
+      "apigen_over_calling_rate": 1.0,
+      "when2call_mcq_accuracy": 0.338,
+      "bfcl_overall_accuracy": 0.4529
+    }
+  ]
+}
