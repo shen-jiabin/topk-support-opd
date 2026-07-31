@@ -11,6 +11,8 @@ distillation.
 
 Paper: https://arxiv.org/abs/2607.07050
 
+Repository: https://github.com/shen-jiabin/topk-support-opd
+
 ## Contents
 
 ```text
