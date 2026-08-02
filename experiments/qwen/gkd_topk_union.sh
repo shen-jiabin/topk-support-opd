@@ -1,5 +1,5 @@
 #!/bin/bash
-# Public teacher/student top-K union GKD template.
+# Student-aware support baseline using teacher/student top-K union.
 # Set BASE_MODEL, TOOLCALL_TRAIN_DATA, RESPONSE_TRAIN_DATA, teacher URLs, and OUTPUT_DIR before running.
 
 set -euo pipefail
@@ -87,4 +87,3 @@ megatron rlhf \
     --save_steps 50 \
     --save_total_limit 20 \
     --output_dir "${OUTPUT_DIR}"
-

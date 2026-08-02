@@ -4,8 +4,8 @@
 This analysis reuses two existing, protocol-separated result sources:
 
 1. APIGen-MT full-generation decisions for four loss-calibration variants
-   and the student-aware Top-K Union support intervention.
-2. E1 first-token scores for Vanilla GKD, Soft Clamp, Top-K Union, and a
+   and the student-aware support-union intervention.
+2. E1 first-token scores for Vanilla GKD, Soft Clamp, support union, and a
    non-positive Vanilla ``<tool_call>`` logit-bias sweep.
 
 The two protocols are never pooled.  For a cost ratio
@@ -71,6 +71,7 @@ LINESTYLES = {
     "Top-K Union": (0, (3, 1, 1, 1)),
     "Vanilla + val-tuned bias": "-",
 }
+DISPLAY_NAMES = {"Top-K Union": "Support union"}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -293,7 +294,7 @@ def collect_e1_cost_rows(
         int(row["seed"]): row for row in union_source if row["method"] == "union"
     }
     if sorted(union_lookup) != list(SEEDS):
-        raise ValueError("missing Top-K Union E1 seed rows")
+        raise ValueError("missing support-union E1 seed rows")
 
     per_seed: list[dict[str, Any]] = []
     selected_biases: list[dict[str, Any]] = []
@@ -392,7 +393,7 @@ def collect_apigen_cost_rows(
 
     union_rows = [row for row in union_source if row["method"] == "union"]
     if sorted(int(row["seed"]) for row in union_rows) != list(SEEDS):
-        raise ValueError("missing Top-K Union APIGen seed rows")
+        raise ValueError("missing support-union APIGen seed rows")
 
     rows: list[dict[str, Any]] = []
     for ratio in ratios:
@@ -502,7 +503,7 @@ def plot_risk_curves(
                 color=COLORS[method],
                 linestyle=LINESTYLES[method],
                 linewidth=1.8,
-                label=method,
+                label=DISPLAY_NAMES.get(method, method),
             )
             ax.fill_between(
                 x,
@@ -601,7 +602,7 @@ def write_report(
             "",
             "## Cost-sensitive results",
             "",
-            "| rho | Best fixed APIGen method | APIGen risk | E1 Soft Clamp risk | E1 Top-K Union risk | E1 tuned-bias risk | Mean selected bias |",
+            "| rho | Best fixed APIGen method | APIGen risk | E1 Soft Clamp risk | E1 Support union risk | E1 tuned-bias risk | Mean selected bias |",
             "|---:|---|---:|---:|---:|---:|---:|",
         ]
     )
@@ -613,7 +614,7 @@ def write_report(
         tuned = find_summary_row(e1_summary, cost_ratio=ratio, method="Vanilla + val-tuned bias")
         bias = find_summary_row(bias_summary, cost_ratio=ratio)
         lines.append(
-            f"| {ratio:g} | {best['method']} | {fmt_pm(best['normalized_risk_mean'], best['normalized_risk_std'])} | "
+            f"| {ratio:g} | {DISPLAY_NAMES.get(str(best['method']), best['method'])} | {fmt_pm(best['normalized_risk_mean'], best['normalized_risk_std'])} | "
             f"{fmt_pm(soft['normalized_risk_mean'], soft['normalized_risk_std'])} | "
             f"{fmt_pm(union['normalized_risk_mean'], union['normalized_risk_std'])} | "
             f"{fmt_pm(tuned['normalized_risk_mean'], tuned['normalized_risk_std'])} | "
@@ -630,7 +631,8 @@ def write_report(
             "Top-K Union": union["normalized_risk_mean"],
             "tuned bias": tuned["normalized_risk_mean"],
         }
-        winner = min(candidates, key=candidates.get)
+        winner_key = min(candidates, key=candidates.get)
+        winner = DISPLAY_NAMES.get(winner_key, winner_key)
         wins.append(f"rho={ratio:g}: {winner}")
 
     lines.extend(
@@ -638,7 +640,7 @@ def write_report(
             "",
             "## Interpretation",
             "",
-            "- The APIGen fixed methods exchange rank as the deployment cost ratio changes: Vanilla is preferred when missed calls dominate, while Top-K Union is preferred from equal costs upward.",
+            "- The APIGen fixed methods exchange rank as the deployment cost ratio changes: Vanilla is preferred when missed calls dominate, while Support union is preferred from equal costs upward.",
             "- Validation-matched comparisons give Soft Clamp a small test-set advantage over a scalar entry bias at the two pre-specified operating points, but the gap is not large relative to three-seed variation.",
             f"- Cost-aware validation tuning gives the following representative E1 winners: {', '.join(wins)}.",
             "- Inference bias is therefore a strong deployment-time comparator. Soft Clamp's distinct value is that it fixes an operating point during training and needs no decoder hook or deployment-time cost selection, not that it uniformly dominates calibrated inference.",

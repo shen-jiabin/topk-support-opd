@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and summarize the three-seed teacher/student top-k union run."""
+"""Validate and summarize the three-seed student-aware support baseline."""
 
 from __future__ import annotations
 
@@ -257,7 +257,7 @@ def write_report(
 
     sup = support["aggregate"]
     lines = [
-        "# Teacher Top-K ∪ Student Top-K 三种子结果",
+        "# Student-aware support baseline（三种子）",
         "",
         "完成时间：2026-07-30。Vanilla 与 union 均按 seeds 42/44/60 matched 比较；表中为跨 seed 均值±样本标准差，差值先逐 seed 相减再汇总。",
         "",
@@ -271,7 +271,7 @@ def write_report(
         "",
         "## 单轮完整生成",
         "",
-        "| 指标 | Vanilla | Top-K union | matched Δ |",
+        "| 指标 | Vanilla | Support union | matched Δ |",
         "|---|---:|---:|---:|",
         pct_row("apigen_call_recall", "APIGen call recall"),
         pct_row("apigen_response_recall", "APIGen response recall"),
@@ -282,7 +282,7 @@ def write_report(
         "",
         "## E1 首 token 边界",
         "",
-        "| 指标 | Vanilla | Top-K union | matched Δ |",
+        "| 指标 | Vanilla | Support union | matched Δ |",
         "|---|---:|---:|---:|",
         pct_row("e1_call_recall", "Call entry recall"),
         pct_row("e1_response_recall", "Response entry recall"),
@@ -292,7 +292,7 @@ def write_report(
         "",
         "## BFCL 多轮",
         "",
-        "| 指标 | Vanilla | Top-K union | matched Δ |",
+        "| 指标 | Vanilla | Support union | matched Δ |",
         "|---|---:|---:|---:|",
         scalar_row("bfcl_calls_per_turn", "Tool calls / turn"),
         pct_row("bfcl_loop_rate_3", "Loop@3"),
@@ -304,12 +304,12 @@ def write_report(
         "",
         "## 阶段结论",
         "",
-        "1. Student support 确实提供了 Teacher top-32 之外的决策信息。Union 将 APIGen over-calling 从 14.20% 降到 7.38%，同时把 decision accuracy 提高 1.19 pp；E1 response entry error 下降 5.75 pp，而 call entry recall 只下降 1.17 pp。",
-        "2. 该干预比 all-position 强制注入更温和：union 的 APIGen call recall/over-calling 为 87.02%/7.38%，位于 Vanilla 的 91.45%/14.20% 与 all-position 的 79.07%/3.73% 之间。它因此是一个更实用的 support-aware operating point，而不是单纯把模型推向不调用工具。",
+        "1. 作为 student-aware support baseline，union 表明 Student support 确实提供了 Teacher top-32 之外的决策信息。它将 APIGen over-calling 从 14.20% 降到 7.38%，同时把 decision accuracy 提高 1.19 pp；E1 response entry error 下降 5.75 pp，而 call entry recall 只下降 1.17 pp。",
+        "2. 该 support intervention 比 all-position 强制恢复更温和：union 的 APIGen call recall/over-calling 为 87.02%/7.38%，位于 Vanilla 的 91.45%/14.20% 与 all-position 的 79.07%/3.73% 之间。它因此提供一个更平衡的 support-aware operating point，而不是单纯把模型推向不调用工具。",
         "3. 单轮泛化没有随克制性一起下降：BFCL single-turn 和 When2Call MCQ 分别提高 2.55 和 2.70 pp。边界 AUC 也提高 0.68 pp，说明 union 不只是统一施加负 bias。",
         "4. 但仍不是 free improvement。BFCL 多轮调用和循环明显下降、Empty-GT no-call 提高 13.92 pp，同时 Required-turn call 下降 11.69 pp，Joint strict task success 从 7.04% 降到 4.12%。这仍是一条克制性—能力 trade-off。",
         "",
-        "总体判断：Teacher/Student top-k union 验证了 support-aware 压缩可以显著缓解决策关键 support omission，并给出比 all-position 注入更平衡的 operating point；它增强了论文机制与工程启示，但不能写成无代价修复。",
+        "总体判断：这个已有的 teacher/student top-k 集合操作在本文中作为 mechanism-aligned、student-aware support baseline。结果验证了 support-aware 构造能够缓解决策关键 support omission，并给出比 all-position restoration 更平衡的 operating point；它提供建设性启示，但不作为新算法或无代价修复来陈述。",
         "",
         "详细逐 seed 数值见 `per_seed.csv`，机器可读汇总见 `summary.json`，严格多轮报告见 `bfcl_multiturn_correctness/report.md`。",
     ]

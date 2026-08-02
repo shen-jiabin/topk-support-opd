@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and summarize placebo/logit-penalty support controls."""
+"""Validate and summarize support diagnostics, placebo, and penalty runs."""
 
 from __future__ import annotations
 
@@ -231,14 +231,14 @@ def write_report(aggregates: list[dict[str, Any]], deltas: list[dict[str, Any]],
         "vanilla": "Vanilla GKD",
         "placebo": "Probability-matched placebo",
         "penalty": "Tool-logit penalty=0.15",
-        "all_position": "All-position `<tool_call>` support",
+        "all_position": "All-position `<tool_call>` restoration",
     }
 
     def cell(method: str, metric: str) -> str:
         return fmt_pct(agg[method][f"{metric}_mean"], agg[method][f"{metric}_std"])
 
     lines = [
-        "# Support-control 三种子结果",
+        "# Support 诊断、因果对照与校准实验（三种子）",
         "",
         "完成时间：2026-07-30。Probability-matched placebo 与 tool-logit penalty=0.15 均完成 seeds 42/44/60；Vanilla 和 all-position 使用相同 matched seeds。表中为均值±样本标准差。",
         "",
@@ -287,7 +287,7 @@ def write_report(aggregates: list[dict[str, Any]], deltas: list[dict[str, Any]],
         "",
         "## 结论",
         "",
-        f"1. Placebo 的 APIGen over-calling matched 变化为 {fmt_pp(placebo_over)}，远小于 all-position 目标 token support 的 {fmt_pp(all_over)}，继续支持效果依赖决策关键 token 身份。",
+        f"1. 作为 matched causal control，Placebo 的 APIGen over-calling matched 变化为 {fmt_pp(placebo_over)}，远小于 all-position 目标 token restoration 的 {fmt_pp(all_over)}。这一区分支持效果依赖决策关键 token 身份；all-position restoration 在此承担 diagnostic intervention，而不是通用训练方案。",
         f"2. Tool-logit penalty 的三 seed APIGen over-calling matched 变化为 {fmt_pp(p_over)}，call recall 变化为 {fmt_pp(p_call)}；E1 response entry 变化为 {fmt_pp(p_e1)}，AUC 变化为 {fmt_pp(p_auc)}。这决定它更像简单 operating-point 校准，还是能改善类别可分性。",
         f"3. Penalty 的 joint strict task success 为 {fmt_pct(agg['penalty']['bfcl_joint_strict_mean'], agg['penalty']['bfcl_joint_strict_std'])}，需与 Vanilla 的 {fmt_pct(agg['vanilla']['bfcl_joint_strict_mean'], agg['vanilla']['bfcl_joint_strict_std'])} 一起解读；降低调用倾向不自动等于端到端完成率提高。",
         "",

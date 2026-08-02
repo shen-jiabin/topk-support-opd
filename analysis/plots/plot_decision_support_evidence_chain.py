@@ -179,7 +179,7 @@ def load_panel_c(
         "Vanilla": [row for row in controls if row["method"] == "vanilla"],
         "Placebo": [row for row in controls if row["method"] == "placebo"],
         "All-position": [row for row in controls if row["method"] == "all_position"],
-        "Top-K Union": [row for row in union if row["method"] == "union"],
+        "Support union": [row for row in union if row["method"] == "union"],
     }
     output: list[dict[str, object]] = []
     for method, rows in method_rows.items():
@@ -336,13 +336,13 @@ def plot(
         "Vanilla": (COLORS["blue"], "o"),
         "Placebo": (COLORS["gray"], "D"),
         "All-position": (COLORS["vermillion"], "v"),
-        "Top-K Union": (COLORS["green"], "s"),
+        "Support union": (COLORS["green"], "s"),
     }
     label_offsets = {
         "Vanilla": (-48, 8),
         "Placebo": (6, 7),
         "All-position": (6, -10),
-        "Top-K Union": (6, -13),
+        "Support union": (6, -13),
     }
     for row in panel_c:
         method = str(row["method"])

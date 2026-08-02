@@ -23,7 +23,7 @@ COLORS = {
     "Mixed SFT": "#777777",
     "Vanilla GKD": "#0173B2",
     "Soft Clamp": "#029E73",
-    "Top-K Union": "#DE8F05",
+    "Support union": "#DE8F05",
 }
 
 
@@ -63,7 +63,7 @@ def qwen_points() -> list[dict]:
             "call_std": 100 * float(multiseed["Soft Clamp"]["APIGen Call Recall_std"]),
         },
         {
-            "method": "Top-K Union",
+            "method": "Support union",
             "over": 100 * float(union["apigen_over_calling"]["union_mean"]),
             "call": 100 * float(union["apigen_call_recall"]["union_mean"]),
             "over_std": 100 * float(union["apigen_over_calling"]["union_std"]),
@@ -99,7 +99,7 @@ def llama_points() -> list[dict]:
         },
         aggregate_point("Vanilla GKD", vanilla),
         aggregate_point("Soft Clamp", interventions["soft_clamp"]),
-        aggregate_point("Top-K Union", interventions["topk_union"]),
+        aggregate_point("Support union", interventions["topk_union"]),
     ]
 
 
@@ -160,7 +160,7 @@ def configure_style() -> None:
 
 def plot_behavior(ax, points: list[dict], title: str, xlim, ylim, annotations: dict[str, tuple[float, float]]):
     by_method = {row["method"]: row for row in points}
-    for target in ("Vanilla GKD", "Soft Clamp", "Top-K Union"):
+    for target in ("Vanilla GKD", "Soft Clamp", "Support union"):
         start = by_method["Mixed SFT"] if target == "Vanilla GKD" else by_method["Vanilla GKD"]
         end = by_method[target]
         ax.plot(
@@ -188,7 +188,7 @@ def plot_behavior(ax, points: list[dict], title: str, xlim, ylim, annotations: d
         )
         dx, dy = annotations[row["method"]]
         ax.annotate(
-            row["method"].replace(" GKD", "").replace("Top-K ", ""),
+            row["method"].replace(" GKD", ""),
             (row["over"], row["call"]),
             xytext=(dx, dy),
             textcoords="offset points",
@@ -230,7 +230,7 @@ def main() -> None:
             "Mixed SFT": (3, -9),
             "Vanilla GKD": (-38, 4),
             "Soft Clamp": (3, -10),
-            "Top-K Union": (-8, 6),
+            "Support union": (-8, 6),
         },
     )
     plot_behavior(
@@ -243,7 +243,7 @@ def main() -> None:
             "Mixed SFT": (4, 4),
             "Vanilla GKD": (-35, 4),
             "Soft Clamp": (-29, -13),
-            "Top-K Union": (4, -15),
+            "Support union": (4, -15),
         },
     )
 

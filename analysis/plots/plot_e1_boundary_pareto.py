@@ -111,7 +111,7 @@ def summarize_union_scores(score_dir: Path) -> List[Dict[str, float]]:
         call = [record for record in records if record["label"] == "should_call"]
         response = [record for record in records if record["label"] == "should_respond"]
         if len(call) != 2000 or len(response) != 2000:
-            raise ValueError(f"unexpected Top-K Union E1 counts for seed {seed}")
+            raise ValueError(f"unexpected support-union E1 counts for seed {seed}")
         call_recall = mean(float(record["tool_top1"]) for record in call)
         response_error = mean(float(record["tool_top1"]) for record in response)
         rows.append(
@@ -135,7 +135,7 @@ def write_points_csv(
     settings = [
         ("Reference", "Vanilla GKD", vanilla_rows),
         ("Loss calibration", "Soft Clamp", soft_rows),
-        ("Support construction", "Teacher/Student Top-K Union", union_rows),
+        ("Support construction", "Teacher/student support union", union_rows),
         (
             "Decoding calibration",
             "Biased Vanilla: matched response entry",
@@ -206,7 +206,7 @@ def write_report(
     for name, data in [
         ("Vanilla GKD, no bias", vanilla),
         ("Soft Clamp, no inference bias", soft),
-        ("Teacher/Student Top-K Union", union),
+        ("Teacher/student support union", union),
         ("Biased Vanilla, val-matched response entry error", matched_over),
         ("Biased Vanilla, val-matched call recall", matched_call),
     ]:
@@ -223,7 +223,7 @@ def write_report(
             "",
             "- A per-seed validation-tuned scalar bias nearly reproduces Soft Clamp's mean response-side first-token entry reduction.",
             "- At that operating point, biased Vanilla has lower tool-entry call recall, lower first-token decision accuracy, and larger seed variability than Soft Clamp.",
-            "- Teacher/Student Top-K Union reaches a lower response-entry error while retaining higher call-entry recall than Soft Clamp; its separate AUC increase indicates more than a scalar threshold shift.",
+            "- The teacher/student support union reaches a lower response-entry error while retaining higher call-entry recall than Soft Clamp; its separate AUC increase indicates more than a scalar threshold shift.",
             "- This is a first-token counterfactual. It does not determine whether the difference persists under full-generation or multi-turn inference.",
         ]
     )
@@ -325,7 +325,7 @@ def main() -> None:
         color=COLORS["union"],
         markersize=8,
         capsize=3,
-        label="Support: Top-K Union",
+        label="Support: union",
         zorder=7,
     )
 

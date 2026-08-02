@@ -1,5 +1,5 @@
 #!/bin/bash
-# Public Llama-3.1 topk_union multi-teacher GKD template.
+# Llama-3.1 student-aware support baseline using teacher/student top-K union.
 # Set BASE_MODEL, TOOLCALL_TRAIN_DATA, RESPONSE_TRAIN_DATA, teacher URLs, and OUTPUT_DIR before running.
 
 set -euo pipefail
@@ -93,4 +93,3 @@ megatron rlhf \
     --save_steps 50 \
     --save_total_limit 20 \
     --output_dir "${OUTPUT_DIR}"
-

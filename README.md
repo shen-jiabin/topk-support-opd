@@ -20,7 +20,7 @@ code/                  # Project-local ms-swift overlay and teacher server
 tests/                 # Regression tests for modified training semantics
 data/preprocess/       # Dataset conversion; no dataset examples are redistributed
 experiments/
-  qwen/                # Qwen GKD templates and causal controls
+  qwen/                # Qwen GKD templates and mechanism tests
   llama31/             # Llama-3.1 cross-family templates
 evaluation/
   single_turn/         # Inference and single-turn metrics
@@ -44,7 +44,7 @@ same relative paths. See [code/README.md](code/README.md).
 The teacher endpoint is
 `code/teacher_server/hf_teacher_server.py`. It supports the legacy
 teacher-top-K response as well as position probes used by probability-matched
-placebos and teacher/student support union.
+placebos and the teacher/student support union.
 
 ## Data
 
@@ -55,13 +55,14 @@ check its license before use. See [data/README.md](data/README.md).
 
 ## Experiments
 
-Sanitized templates reproduce the important intervention layers:
+Sanitized templates reproduce the main reference, diagnostic, and comparison
+conditions:
 
 - teacher-only top-K vanilla GKD;
-- teacher/student top-K union;
+- exact all-position decision-token restoration as a diagnostic intervention;
+- a probability-matched non-tool placebo as the matched causal control;
+- a student-aware support baseline formed by teacher/student top-K union;
 - representative loss-level calibration with Soft Clamp;
-- exact all-position decision-token restoration and its
-  probability-matched non-tool placebo as causal controls.
 
 Every template uses environment variables for model, data, output, and teacher
 endpoint locations. No internal paths or service URLs are required. See

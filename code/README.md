@@ -15,9 +15,10 @@ The main changes are:
 - preservation of `teacher_tag` through dataset preprocessing;
 - the `last_response` loss-scale strategy used by OPD;
 - step-profiling helpers imported by the Megatron GKD trainer;
-- support restoration and probability-matched placebo controls;
-- teacher/student top-K union;
-- loss-level calibration controls;
+- exact support-restoration diagnostics and the probability-matched placebo
+  control;
+- the teacher/student top-K support-union baseline;
+- loss-level calibration baselines;
 - preservation of explicit tool-call loss masks.
 
 `teacher_server/hf_teacher_server.py` serves top-K teacher log probabilities
