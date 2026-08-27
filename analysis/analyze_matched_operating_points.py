@@ -486,7 +486,7 @@ def plot_risk_curves(
                 "Top-K Union",
                 "Vanilla + val-tuned bias",
             ),
-            "(b) E1 first-token counterfactual",
+            "(b) E1 first-token operating points",
         ),
     ):
         for method in methods:

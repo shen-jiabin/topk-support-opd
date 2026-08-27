@@ -13,6 +13,9 @@ logs.
   logit-penalty comparator.
 - `qwen9b/support_scope/`: matched first-position and all-position
   support-restoration summaries.
+- `qwen9b/identity_rerouted_gradient/`: frozen-contract-linked three-seed
+  single-turn, E1, and BFCL interaction aggregates for the identity-rerouted
+  diagnostic control.
 
 ## Llama-3.1-8B-Instruct
 
@@ -21,9 +24,11 @@ frozen response-teacher support-audit summaries.
 
 ## Mechanism and figures
 
-`mechanism/` contains aggregate token-concentration, frozen-replay, and
-support-sensitivity data. `figures/` contains the rendered paper figures and
-the compact CSV files used to generate them.
+`mechanism/` contains aggregate token-concentration, frozen-replay,
+temperature-matched routed-support, support-sensitivity, and identity-rerouted
+equivalence audits. `operating_points/` contains validation-matched decoding
+and cost-sensitive summaries. `figures/` contains the rendered paper figures
+and the compact CSV files used to generate them.
 
 The numerical JSON and CSV files are canonical. The paper may round displayed
 percentages for readability.

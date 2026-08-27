@@ -1,0 +1,155 @@
+{
+  "audit_schema_version": 1,
+  "scores": [
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/identity_rerouted_gradient_audit/RUN_DIR_checkpoint-319/scores.jsonl",
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/identity_rerouted_gradient_audit/v2-20260711-003517_checkpoint-319/scores.jsonl",
+    "${PROJECT_DIR}/phase2-experiment/results/analysis_outputs/identity_rerouted_gradient_audit/v1-20260710-233544_checkpoint-319/scores.jsonl"
+  ],
+  "student_seeds": [
+    42,
+    44,
+    60
+  ],
+  "pairs": 1500,
+  "unique_prompts": 500,
+  "eligible_pairs": 1494,
+  "primary_pairs": 1267,
+  "gate": {
+    "equivalence_atol": 1e-07,
+    "norm_rtol": 1e-06,
+    "zero_atol": 1e-12,
+    "required_eligible_pass_rate": 1.0,
+    "required_primary_pass_rate": 1.0,
+    "observed_eligible_pass_rate": 1.0,
+    "observed_primary_pass_rate": 1.0,
+    "observed_per_seed_eligible_pass_rate": {
+      "42": 1.0,
+      "44": 1.0,
+      "60": 1.0
+    },
+    "passes": true
+  },
+  "exactness_on_eligible_pairs": {
+    "loss_abs_error": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "support_gradient_max_abs_error": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "rerouted_tool_gradient_abs": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "exact_candidate_gradient_abs": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "exact_unexpected_gradient_max_abs": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "rerouted_unexpected_gradient_max_abs": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "logit_gradient_l1_relative_error": {
+      "mean": 2.8057599950608937e-08,
+      "p50": 0.0,
+      "p90": 9.636679187754882e-08,
+      "p95": 1.0693271875216223e-07,
+      "max": 2.3014734608464703e-07
+    },
+    "logit_gradient_l2_relative_error": {
+      "mean": 8.651695413046896e-09,
+      "p50": 0.0,
+      "p90": 6.015806332481598e-08,
+      "p95": 8.12301441575686e-08,
+      "max": 1.1893345708755989e-07
+    }
+  },
+  "parameter_interface_on_eligible_pairs": {
+    "tied_input_output_embeddings": false,
+    "selected_output_row_gradient_norm_ratio": 1.0,
+    "selected_output_row_gradient_cosine": 0.0,
+    "selected_hidden_gradient_norm_ratio": {
+      "mean": 1.152111794494637,
+      "p50": 1.1524701200470013,
+      "p90": 1.2611039365384809,
+      "p95": 1.3313419866865357,
+      "max": 1.5337058168143138
+    },
+    "selected_hidden_gradient_cosine": {
+      "mean": -0.01955882866763718,
+      "p50": -0.017160574905574322,
+      "p90": 0.03177215494215489,
+      "p95": 0.04441191516816616,
+      "max": 0.11145459115505219
+    },
+    "interpretation": "Logit-gradient coefficients are exactly rerouted, but the selected hidden-state gradient contribution changes from g*W_tool to g*W_candidate; this audit does not claim full-parameter-gradient equality."
+  },
+  "candidate_policy_sha256": "2c317b632a47616573b6fa9fed00be7d5dfcfe6d3aed44f4297837c84f574d56",
+  "unique_candidate_tokens": 266,
+  "most_common_candidates": [
+    {
+      "token": "Type",
+      "count": 30
+    },
+    {
+      "token": "H",
+      "count": 27
+    },
+    {
+      "token": "K",
+      "count": 21
+    },
+    {
+      "token": "o",
+      "count": 21
+    },
+    {
+      "token": "N",
+      "count": 21
+    },
+    {
+      "token": "St",
+      "count": 18
+    },
+    {
+      "token": "Y",
+      "count": 18
+    },
+    {
+      "token": "Q",
+      "count": 18
+    },
+    {
+      "token": "Z",
+      "count": 18
+    },
+    {
+      "token": "U",
+      "count": 18
+    }
+  ],
+  "conclusion": "The identity-rerouted construction passes exact frozen logit-gradient equivalence; it is eligible for a seed-42 pilot as a synthetic diagnostic control."
+}

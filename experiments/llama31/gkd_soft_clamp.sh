@@ -93,4 +93,3 @@ megatron rlhf \
     --save_steps 50 \
     --save_total_limit 20 \
     --output_dir "${OUTPUT_DIR}"
-

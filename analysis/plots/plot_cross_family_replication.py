@@ -128,11 +128,16 @@ def write_plot_data(behavior: list[dict], support: list[dict]) -> None:
         writer = csv.DictWriter(
             handle,
             fieldnames=["family", "method", "over", "over_std", "call", "call_std"],
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(behavior)
     with (OUTPUT / "support_points.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["family", "k", "coverage", "mass"])
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=["family", "k", "coverage", "mass"],
+            lineterminator="\n",
+        )
         writer.writeheader()
         writer.writerows(support)
 

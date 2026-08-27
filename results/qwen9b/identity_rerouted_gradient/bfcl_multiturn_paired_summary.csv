@@ -1,0 +1,7 @@
+comparison,candidate_group,baseline_group,metric,n_seeds,mean_delta,std_delta,min_delta,max_delta,all_seed_ci_positive,all_seed_ci_negative
+Identity-rerouted Gradient - Vanilla,Identity-rerouted Gradient,Vanilla GKD,official_execution_success,3,-0.017916666666666668,0.004389855730355307,-0.0225,-0.01375,False,False
+Identity-rerouted Gradient - Vanilla,Identity-rerouted Gradient,Vanilla GKD,joint_strict_success,3,-0.018333333333333333,0.003818813079129866,-0.0225,-0.015,False,True
+Identity-rerouted Gradient - Probability-matched Placebo,Identity-rerouted Gradient,Probability-matched Placebo,official_execution_success,3,0.0016666666666666666,0.00832291014809924,-0.00375,0.01125,False,False
+Identity-rerouted Gradient - Probability-matched Placebo,Identity-rerouted Gradient,Probability-matched Placebo,joint_strict_success,3,0.002916666666666667,0.006166103577895309,-0.00125,0.01,False,False
+Identity-rerouted Gradient - Exact All-position Restoration,Identity-rerouted Gradient,Exact All-position Restoration,official_execution_success,3,0.020833333333333332,0.00832291014809924,0.01375,0.03,True,False
+Identity-rerouted Gradient - Exact All-position Restoration,Identity-rerouted Gradient,Exact All-position Restoration,joint_strict_success,3,0.018333333333333333,0.007938566201357354,0.01375,0.0275,True,False

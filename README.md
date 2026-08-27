@@ -11,7 +11,7 @@ distillation.
 
 Paper: https://arxiv.org/abs/2607.07050
 
-Repository: https://github.com/shen-jiabin/topk-support-opd
+Repository: https://github.com/shen-jiabin/decision-support-opd
 
 ## Contents
 
@@ -44,7 +44,8 @@ same relative paths. See [code/README.md](code/README.md).
 The teacher endpoint is
 `code/teacher_server/hf_teacher_server.py`. It supports the legacy
 teacher-top-K response as well as position probes used by probability-matched
-placebos and the teacher/student support union.
+placebos, identity-rerouted gradient diagnostics, and the teacher/student
+support union.
 
 ## Data
 
@@ -61,6 +62,9 @@ conditions:
 - teacher-only top-K vanilla GKD;
 - exact all-position decision-token restoration as a diagnostic intervention;
 - a probability-matched non-tool placebo as the matched causal control;
+- an identity-rerouted output-logit-gradient control that preserves the
+  selected forward value and logit-gradient coefficients while changing the
+  output coordinate;
 - a student-aware support baseline formed by teacher/student top-K union;
 - representative loss-level calibration with Soft Clamp;
 

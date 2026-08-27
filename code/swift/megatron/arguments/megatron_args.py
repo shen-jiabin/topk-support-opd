@@ -92,6 +92,7 @@ class RLHFMegatronArgumentsMixin:
     gkd_response_entry_tool_support_injection: bool = False
     gkd_response_all_position_tool_support_injection: bool = False
     gkd_response_all_position_probability_matched_placebo: bool = False
+    gkd_response_all_position_identity_rerouted_gradient: bool = False
     gkd_response_all_position_tool_logit_penalty: Optional[float] = None
     lmbda: float = 0.5  # On-policy probability: with prob lmbda, use student-generated responses
     seq_kd: bool = False  # Sequential KD: use teacher-generated responses when not on-policy
@@ -254,6 +255,8 @@ class RLHFMegatronArgumentsMixin:
         entry_enabled = self.gkd_response_entry_tool_support_injection
         all_position_enabled = getattr(self, 'gkd_response_all_position_tool_support_injection', False)
         placebo_enabled = getattr(self, 'gkd_response_all_position_probability_matched_placebo', False)
+        identity_rerouted_enabled = getattr(
+            self, 'gkd_response_all_position_identity_rerouted_gradient', False)
         penalty = getattr(self, 'gkd_response_all_position_tool_logit_penalty', None)
         penalty_enabled = penalty is not None
         union_enabled = getattr(self, 'gkd_support_mode', 'teacher_topk') == 'teacher_student_union'
@@ -261,6 +264,7 @@ class RLHFMegatronArgumentsMixin:
             entry_enabled,
             all_position_enabled,
             placebo_enabled,
+            identity_rerouted_enabled,
             penalty_enabled,
             union_enabled,
         ))
@@ -269,6 +273,7 @@ class RLHFMegatronArgumentsMixin:
                 'gkd_response_entry_tool_support_injection and '
                 'gkd_response_all_position_tool_support_injection, '
                 'gkd_response_all_position_probability_matched_placebo, '
+                'gkd_response_all_position_identity_rerouted_gradient, '
                 'gkd_response_all_position_tool_logit_penalty, and '
                 'gkd_support_mode="teacher_student_union" are mutually exclusive.')
         if penalty_enabled and penalty <= 0:
@@ -283,6 +288,8 @@ class RLHFMegatronArgumentsMixin:
             option_name = 'gkd_response_all_position_tool_support_injection'
         elif placebo_enabled:
             option_name = 'gkd_response_all_position_probability_matched_placebo'
+        elif identity_rerouted_enabled:
+            option_name = 'gkd_response_all_position_identity_rerouted_gradient'
         else:
             option_name = 'gkd_response_all_position_tool_logit_penalty'
         if self.teacher_api_type != 'hf':

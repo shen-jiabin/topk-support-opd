@@ -30,8 +30,10 @@ DEFAULT_FIRST_POSITION = (
     PHASE2
     / "results/analysis_outputs/support_injection/support_injection_plot_data.csv"
 )
+DEFAULT_FIRST_POSITION_SUMMARY = (
+    PHASE2 / "results/support_injection/multiseed_summary.json"
+)
 DEFAULT_SUPPORT_CONTROLS = PHASE2 / "results/support_controls/per_seed.csv"
-DEFAULT_TOPK_UNION = PHASE2 / "results/topk_union/per_seed.csv"
 DEFAULT_OUTPUT_DIR = PHASE2 / "results/analysis_outputs/support_evidence_chain"
 
 SEEDS = (42, 44, 60)
@@ -157,29 +159,45 @@ def load_panel_b(
 
 
 def load_panel_c(
-    controls_path: Path, union_path: Path
+    first_position_summary_path: Path, controls_path: Path
 ) -> list[dict[str, object]]:
     controls = read_csv(controls_path)
-    union = read_csv(union_path)
     validate_seeds(controls, {"vanilla", "placebo", "all_position"})
-    validate_seeds(union, {"vanilla", "union"})
+    with first_position_summary_path.open(encoding="utf-8") as handle:
+        first_position_payload = json.load(handle)
+    first_by_seed = first_position_payload["single_turn"]["by_seed"]
+    observed_first_seeds = {int(seed) for seed in first_by_seed}
+    if observed_first_seeds != set(SEEDS):
+        raise ValueError(
+            f"first-position: expected seeds {SEEDS}, found {sorted(observed_first_seeds)}"
+        )
 
     controls_vanilla = {
         int(row["seed"]): row for row in controls if row["method"] == "vanilla"
     }
-    union_vanilla = {
-        int(row["seed"]): row for row in union if row["method"] == "vanilla"
-    }
+    first_position_rows: list[dict[str, object]] = []
     for seed in SEEDS:
-        for key in ("apigen_over_calling", "apigen_call_recall"):
-            if abs(float(controls_vanilla[seed][key]) - float(union_vanilla[seed][key])) > 1e-12:
+        summary = first_by_seed[str(seed)]
+        expected_vanilla = {
+            "apigen_over_calling": float(summary["vanilla"]["apigen_overcall"]),
+            "apigen_call_recall": float(summary["vanilla"]["apigen_call_recall"]),
+        }
+        for key, expected in expected_vanilla.items():
+            if abs(float(controls_vanilla[seed][key]) - expected) > 1e-12:
                 raise ValueError(f"vanilla mismatch for seed={seed}, metric={key}")
+        first_position_rows.append(
+            {
+                "seed": seed,
+                "apigen_over_calling": float(summary["support"]["apigen_overcall"]),
+                "apigen_call_recall": float(summary["support"]["apigen_call_recall"]),
+            }
+        )
 
     method_rows = {
         "Vanilla": [row for row in controls if row["method"] == "vanilla"],
+        "First-position": first_position_rows,
         "Placebo": [row for row in controls if row["method"] == "placebo"],
         "All-position": [row for row in controls if row["method"] == "all_position"],
-        "Support union": [row for row in union if row["method"] == "union"],
     }
     output: list[dict[str, object]] = []
     for method, rows in method_rows.items():
@@ -216,7 +234,7 @@ def write_plot_data(
         rows.append({"panel": "operating_point", **row})
     fieldnames = sorted({key for row in rows for key in row})
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -330,19 +348,13 @@ def plot(
     ax.text(1.08, 4.5, "E1 entry", color=COLORS["blue"], fontsize=6.8)
     ax.text(1.08, 12.45, "Full generation", color=COLORS["orange"], fontsize=6.8)
 
-    # (c) Support-level operating points retain different amounts of call capability.
+    # (c) Diagnostic support interventions retain different amounts of call capability.
     ax = axes[2]
     style = {
         "Vanilla": (COLORS["blue"], "o"),
+        "First-position": (COLORS["purple"], "^"),
         "Placebo": (COLORS["gray"], "D"),
         "All-position": (COLORS["vermillion"], "v"),
-        "Support union": (COLORS["green"], "s"),
-    }
-    label_offsets = {
-        "Vanilla": (-48, 8),
-        "Placebo": (6, 7),
-        "All-position": (6, -10),
-        "Support union": (6, -13),
     }
     for row in panel_c:
         method = str(row["method"])
@@ -362,14 +374,8 @@ def plot(
             markersize=6.0,
             linewidth=1.0,
             capsize=2.0,
+            label=method,
             zorder=3,
-        )
-        ax.annotate(
-            method,
-            (x, y),
-            textcoords="offset points",
-            xytext=label_offsets[method],
-            fontsize=7.0,
         )
     ax.annotate(
         "better",
@@ -389,7 +395,15 @@ def plot(
     ax.set_yticks((75, 80, 85, 90, 95))
     ax.grid(color="#D0D0D0", linewidth=0.5, alpha=0.55)
     ax.set_axisbelow(True)
-    ax.set_title("(c) Support operating points", pad=5, fontsize=8.2)
+    ax.legend(
+        loc="lower right",
+        frameon=False,
+        fontsize=6.6,
+        handletextpad=0.4,
+        labelspacing=0.3,
+        borderaxespad=0.3,
+    )
+    ax.set_title("(c) Diagnostic support interventions", pad=5, fontsize=8.2)
 
     fig.tight_layout(w_pad=2.5)
     pdf_path = output_dir / "decision_support_evidence_chain.pdf"
@@ -404,8 +418,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--support-audit", type=Path, default=DEFAULT_SUPPORT_AUDIT)
     parser.add_argument("--first-position", type=Path, default=DEFAULT_FIRST_POSITION)
+    parser.add_argument(
+        "--first-position-summary", type=Path, default=DEFAULT_FIRST_POSITION_SUMMARY
+    )
     parser.add_argument("--support-controls", type=Path, default=DEFAULT_SUPPORT_CONTROLS)
-    parser.add_argument("--topk-union", type=Path, default=DEFAULT_TOPK_UNION)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     return parser.parse_args()
 
@@ -416,7 +432,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     panel_a = load_panel_a(args.support_audit)
     panel_b = load_panel_b(args.first_position, args.support_controls)
-    panel_c = load_panel_c(args.support_controls, args.topk_union)
+    panel_c = load_panel_c(args.first_position_summary, args.support_controls)
     csv_path = args.output_dir / "decision_support_evidence_chain_plot_data.csv"
     write_plot_data(csv_path, panel_a, panel_b, panel_c)
     pdf_path, png_path = plot(panel_a, panel_b, panel_c, args.output_dir)

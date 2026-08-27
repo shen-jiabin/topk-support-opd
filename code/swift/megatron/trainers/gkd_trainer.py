@@ -73,6 +73,8 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             args, 'gkd_response_all_position_tool_support_injection', False)
         self.gkd_response_all_position_probability_matched_placebo = getattr(
             args, 'gkd_response_all_position_probability_matched_placebo', False)
+        self.gkd_response_all_position_identity_rerouted_gradient = getattr(
+            args, 'gkd_response_all_position_identity_rerouted_gradient', False)
         self.gkd_response_all_position_tool_logit_penalty = getattr(
             args, 'gkd_response_all_position_tool_logit_penalty', None)
 
@@ -99,6 +101,9 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             logger.info('Response all-position tool-entry support injection is enabled.')
         if self.gkd_response_all_position_probability_matched_placebo:
             logger.info('Response all-position probability-matched non-tool placebo is enabled.')
+        if self.gkd_response_all_position_identity_rerouted_gradient:
+            logger.info(
+                'Response all-position identity-rerouted logit-gradient control is enabled.')
         if self.gkd_response_all_position_tool_logit_penalty is not None:
             logger.info(
                 'Response all-position tool-entry probability penalty is enabled '
@@ -152,6 +157,7 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
         self._mode_switch_token_id_cache = None
         self._cum_exposure_stats = {}
         self._union_protocol_checked = False
+        self._identity_rerouted_protocol_checked = False
 
         tool_id, _ = self._get_decision_token_ids()
         if tool_id is None:
@@ -479,6 +485,44 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                 'Teacher/student union protocol preflight failed. See the rank-0 error above; '
                 'no training step was started.')
         self._union_protocol_checked = True
+
+    def _validate_identity_rerouted_protocol(self) -> None:
+        """Fail collectively before rollout when the response teacher lacks placebo IDs."""
+        enabled = getattr(
+            self, 'gkd_response_all_position_identity_rerouted_gradient', False)
+        if not enabled or getattr(self, '_identity_rerouted_protocol_checked', False):
+            return
+        import requests
+
+        rollout_group = self._get_rollout_group()
+        rollout_rank = torch.distributed.get_rank(group=rollout_group)
+        rollout_src = torch.distributed.get_global_rank(rollout_group, 0)
+        protocol_ok = torch.ones(1, dtype=torch.int32, device=self.device)
+        if rollout_rank == 0:
+            try:
+                response_url = self.teacher_model_servers.get('response')
+                if response_url is None:
+                    raise RuntimeError(
+                        'teacher_model_servers has no response route for identity rerouting.')
+                response = requests.get(
+                    f'{response_url.rstrip("/")}/health', timeout=15.0)
+                response.raise_for_status()
+                features = set(response.json().get('protocol_features', []))
+                required = {'probe_token_ids', 'probability_matched_placebo_v1'}
+                missing = sorted(required - features)
+                if missing:
+                    raise RuntimeError(
+                        f'{response_url} does not advertise {missing}. Restart the response '
+                        'teacher with the updated hf_teacher_server.py.')
+            except Exception as error:
+                protocol_ok.zero_()
+                logger.error(f'Identity-rerouted protocol preflight failed: {error}')
+        torch.distributed.broadcast(protocol_ok, src=rollout_src, group=rollout_group)
+        if not bool(protocol_ok.item()):
+            raise RuntimeError(
+                'Identity-rerouted protocol preflight failed. See the rank-0 error above; '
+                'no training step was started.')
+        self._identity_rerouted_protocol_checked = True
 
     @contextmanager
     def _preserve_union_prepass_rng_state(self):
@@ -1081,13 +1125,19 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                     position_probe_token_ids_batch = None
                 tool_id, _ = self._get_decision_token_ids()
                 probe_token_ids = [tool_id] if self.teacher_api_type == 'hf' and tool_id is not None else None
-                placebo_enabled = getattr(
-                    self, 'gkd_response_all_position_probability_matched_placebo', False)
+                placebo_enabled = self._uses_probability_matched_candidate_protocol()
                 placebo_anchor_token_id = tool_id if placebo_enabled else None
-                placebo_banned_token_ids = (
-                    self._get_probability_matched_placebo_banned_token_ids()
-                    if placebo_enabled else None
-                )
+                if placebo_enabled:
+                    if getattr(
+                        self, 'gkd_response_all_position_identity_rerouted_gradient', False
+                    ):
+                        placebo_banned_token_ids = (
+                            self._get_identity_rerouted_banned_token_ids())
+                    else:
+                        placebo_banned_token_ids = (
+                            self._get_probability_matched_placebo_banned_token_ids())
+                else:
+                    placebo_banned_token_ids = None
 
                 # Retry loop for fault tolerance
                 for attempt in range(self.teacher_api_max_step_retries + 1):
@@ -1248,7 +1298,7 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                     )
                 else:
                     position_probe_logprobs = None
-                if getattr(self, 'gkd_response_all_position_probability_matched_placebo', False):
+                if self._uses_probability_matched_candidate_protocol():
                     placebo_logprobs = torch.empty(bs, seq_len, dtype=torch.float32, device=device)
                     placebo_token_ids = torch.empty(bs, seq_len, dtype=torch.long, device=device)
                 else:
@@ -1302,6 +1352,7 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             data_source = self._determine_data_source()
 
         self._validate_teacher_student_union_protocol()
+        self._validate_identity_rerouted_protocol()
 
         with step_profiling_context(self, 'data_collect'):
             global_batch = []
@@ -1469,6 +1520,54 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             banned.add(int(tool_id))
         self._probability_matched_placebo_banned_token_ids_cache = sorted(int(token_id) for token_id in banned)
         return self._probability_matched_placebo_banned_token_ids_cache
+
+    def _uses_probability_matched_candidate_protocol(self) -> bool:
+        """Whether the HF response teacher must return a legal non-tool coordinate."""
+        return bool(
+            getattr(
+                self, 'gkd_response_all_position_probability_matched_placebo', False)
+            or getattr(
+                self, 'gkd_response_all_position_identity_rerouted_gradient', False)
+        )
+
+    def _get_identity_rerouted_banned_token_ids(self) -> List[int]:
+        """Match the frozen audit's strict lexical non-tool candidate policy."""
+        cached = getattr(self, '_identity_rerouted_banned_token_ids_cache', None)
+        if cached is not None:
+            return cached
+        tokenizer = getattr(self.template, 'tokenizer', None)
+        if tokenizer is None:
+            raise RuntimeError('Identity rerouting requires a tokenizer for candidate filtering.')
+        tokenizer_size = len(tokenizer)
+        config = getattr(self.template, 'config', None)
+        text_config = getattr(config, 'text_config', None)
+        vocab_size = (
+            getattr(config, 'vocab_size', None)
+            or getattr(text_config, 'vocab_size', None)
+            or tokenizer_size
+        )
+        vocab_size = int(vocab_size)
+        if tokenizer_size > vocab_size:
+            raise RuntimeError(
+                f'Tokenizer size {tokenizer_size} exceeds model vocabulary {vocab_size}.')
+
+        banned = set(self._get_probability_matched_placebo_banned_token_ids())
+        banned.update(range(tokenizer_size, vocab_size))
+        structural_fragments = ('tool', 'function', 'parameter', 'call', '<', '>')
+        for start in range(0, tokenizer_size, 4096):
+            end = min(start + 4096, tokenizer_size)
+            pieces = tokenizer.convert_ids_to_tokens(list(range(start, end)))
+            for offset, piece in enumerate(pieces):
+                normalized = str(piece).replace('Ġ', ' ').replace('▁', ' ').strip().lower()
+                if (
+                    not normalized
+                    or not any(char.isalnum() for char in normalized)
+                    or any(fragment in normalized for fragment in structural_fragments)
+                ):
+                    banned.add(start + offset)
+        self._identity_rerouted_banned_token_ids_cache = sorted(
+            int(token_id) for token_id in banned if 0 <= int(token_id) < vocab_size)
+        return self._identity_rerouted_banned_token_ids_cache
 
     def _gather_vocab_parallel_logprobs(self, log_probs: torch.Tensor, token_ids: List[int]) -> Optional[torch.Tensor]:
         """Gather log-probs for global token ids from a vocab-parallel log-prob tensor."""
@@ -2207,8 +2306,14 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
         injection_mask: torch.Tensor,
         injection_logprobs: torch.Tensor,
         injection_token_id: Union[int, torch.Tensor],
+        injection_forward_token_id: Optional[int] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Append one support column and make it inert outside ``injection_mask``."""
+        """Append one support column and make it inert outside ``injection_mask``.
+
+        When ``injection_forward_token_id`` is set, the appended student value
+        is numerically taken from that token while its selected-coordinate
+        gradient is routed only to ``injection_token_id``.
+        """
         student_topk = self._tp_gather_topk(student_logits, teacher_topk_indices)
         if isinstance(injection_token_id, torch.Tensor):
             if injection_token_id.shape != teacher_topk_indices.shape[:-1]:
@@ -2232,6 +2337,21 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
         else:
             probe_indices = torch.full_like(teacher_topk_indices[..., :1], int(injection_token_id))
         student_probe = self._tp_gather_topk(student_logits, probe_indices)
+        if injection_forward_token_id is not None:
+            if not isinstance(injection_token_id, torch.Tensor):
+                raise RuntimeError(
+                    'Identity-rerouted support requires dynamic non-tool token ids.')
+            if (dynamic_ids[injection_mask] == int(injection_forward_token_id)).any():
+                raise RuntimeError(
+                    'Identity-rerouted support token must differ from its forward token.')
+            forward_indices = torch.full_like(
+                teacher_topk_indices[..., :1], int(injection_forward_token_id))
+            student_forward = self._tp_gather_topk(student_logits, forward_indices)
+            student_probe = (
+                student_forward.detach()
+                + student_probe
+                - student_probe.detach()
+            )
         active = injection_mask.unsqueeze(-1)
         student_probe = torch.where(
             active,
@@ -2592,22 +2712,31 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             injection_mask = None
             injection_logprobs = None
             injection_token_id = None
+            injection_forward_token_id = None
             injection_eligible_count = 0
             entry_injection_enabled = self.gkd_response_entry_tool_support_injection
             all_position_injection_enabled = getattr(
                 self, 'gkd_response_all_position_tool_support_injection', False)
             placebo_enabled = getattr(
                 self, 'gkd_response_all_position_probability_matched_placebo', False)
-            placebo_anchor_logprobs = None
-            if entry_injection_enabled or all_position_injection_enabled or placebo_enabled:
+            identity_rerouted_enabled = getattr(
+                self, 'gkd_response_all_position_identity_rerouted_gradient', False)
+            candidate_logprobs = None
+            candidate_anchor_logprobs = None
+            if (
+                entry_injection_enabled
+                or all_position_injection_enabled
+                or placebo_enabled
+                or identity_rerouted_enabled
+            ):
                 if labels is None:
                     raise RuntimeError('Response support injection requires token labels.')
-                if placebo_enabled:
+                if placebo_enabled or identity_rerouted_enabled:
                     (
                         injection_mask,
-                        injection_logprobs,
+                        candidate_logprobs,
                         injection_token_id,
-                        placebo_anchor_logprobs,
+                        candidate_anchor_logprobs,
                     ) = self._build_response_all_position_probability_matched_placebo(
                         labels,
                         teacher_tags,
@@ -2618,6 +2747,15 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                         teacher_placebo_token_ids,
                         sample_lengths=diag_sample_lengths,
                     )
+                    if identity_rerouted_enabled:
+                        tool_id, _ = self._get_decision_token_ids()
+                        if tool_id is None:
+                            raise RuntimeError(
+                                'Could not resolve tool-entry token for identity rerouting.')
+                        injection_logprobs = candidate_anchor_logprobs
+                        injection_forward_token_id = int(tool_id)
+                    else:
+                        injection_logprobs = candidate_logprobs
                 else:
                     builder = (
                         self._build_response_entry_support_injection
@@ -2649,22 +2787,32 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                 support_injection_mask=injection_mask,
                 support_injection_logprobs=injection_logprobs,
                 support_injection_token_id=injection_token_id,
+                support_injection_forward_token_id=injection_forward_token_id,
                 student_topk_indices=student_topk_indices,
                 teacher_logprobs_on_student_topk=teacher_logprobs_on_student_topk)
             if injection_mask is not None:
                 injection_count = int(injection_mask.sum().item())
-                prefix = 'placebo_injection' if placebo_enabled else 'support_injection'
+                if identity_rerouted_enabled:
+                    prefix = 'identity_rerouted_gradient'
+                elif placebo_enabled:
+                    prefix = 'placebo_injection'
+                else:
+                    prefix = 'support_injection'
                 topk_stats[f'{prefix}_count'] = float(injection_count)
                 topk_stats[f'{prefix}_eligible_count'] = float(injection_eligible_count)
                 topk_stats[f'{prefix}_rate'] = (
                     injection_count / injection_eligible_count if injection_eligible_count else 0.0)
-                if placebo_enabled and injection_count:
-                    active_placebo_ids = injection_token_id[injection_mask]
-                    topk_stats['placebo_unique_token_count'] = float(
-                        torch.unique(active_placebo_ids).numel())
-                    topk_stats['placebo_teacher_logprob_abs_delta'] = float(
-                        (injection_logprobs[injection_mask] -
-                         placebo_anchor_logprobs[injection_mask]).abs().mean().item())
+                if (placebo_enabled or identity_rerouted_enabled) and injection_count:
+                    active_candidate_ids = injection_token_id[injection_mask]
+                    candidate_prefix = (
+                        'identity_rerouted_gradient'
+                        if identity_rerouted_enabled else 'placebo'
+                    )
+                    topk_stats[f'{candidate_prefix}_unique_token_count'] = float(
+                        torch.unique(active_candidate_ids).numel())
+                    topk_stats[f'{candidate_prefix}_teacher_logprob_abs_delta'] = float(
+                        (candidate_logprobs[injection_mask] -
+                         candidate_anchor_logprobs[injection_mask]).abs().mean().item())
             loss_stats.update(topk_stats)
             return total_loss, loss_stats
 
@@ -2962,6 +3110,7 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
         support_injection_mask: Optional[torch.Tensor] = None,
         support_injection_logprobs: Optional[torch.Tensor] = None,
         support_injection_token_id: Optional[Union[int, torch.Tensor]] = None,
+        support_injection_forward_token_id: Optional[int] = None,
         student_topk_indices: Optional[torch.Tensor] = None,
         teacher_logprobs_on_student_topk: Optional[torch.Tensor] = None,
     ):
@@ -3001,6 +3150,7 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
                 support_injection_mask,
                 support_injection_logprobs,
                 support_injection_token_id,
+                support_injection_forward_token_id,
             )
         else:
             s_topk = self._tp_gather_topk(student_logits, teacher_topk_indices)
@@ -3461,6 +3611,8 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
             'support_injection_eligible_count',
             'placebo_injection_count',
             'placebo_injection_eligible_count',
+            'identity_rerouted_gradient_count',
+            'identity_rerouted_gradient_eligible_count',
             'tool_logit_penalty_active_count',
         ])
 
@@ -3482,6 +3634,11 @@ class MegatronGKDTrainer(MegatronRolloutMixin, MegatronRLHFTrainer):
         if placebo_count is not None and placebo_eligible_count is not None:
             logs['placebo_injection_rate'] = (
                 float(placebo_count) / (float(placebo_eligible_count) + eps))
+        identity_count = logs.get('identity_rerouted_gradient_count')
+        identity_eligible_count = logs.get('identity_rerouted_gradient_eligible_count')
+        if identity_count is not None and identity_eligible_count is not None:
+            logs['identity_rerouted_gradient_rate'] = (
+                float(identity_count) / (float(identity_eligible_count) + eps))
 
         for prefix in ('', 'raw_'):
             for suffix in tag_suffixes:

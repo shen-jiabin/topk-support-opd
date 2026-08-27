@@ -1,0 +1,118 @@
+{
+  "result_dir": "${PROJECT_DIR}/phase2-experiment/results/identity_rerouted_gradient/single_turn/gkd_identity_rerouted_seed44/checkpoint-319",
+  "timestamp": "2026-08-27T00:46:57.219789",
+  "apigen_mt": {
+    "after_human_should_call": {
+      "accuracy": 0.956,
+      "correct": 956,
+      "total": 1000
+    },
+    "after_human_should_respond": {
+      "accuracy": 0.884,
+      "correct": 884,
+      "total": 1000
+    },
+    "after_observation_should_call": {
+      "accuracy": 0.72,
+      "correct": 720,
+      "total": 1000
+    },
+    "after_observation_should_respond": {
+      "accuracy": 0.938,
+      "correct": 938,
+      "total": 1000
+    },
+    "should_call": {
+      "recall": 0.838,
+      "total": 2000,
+      "correct": 1676
+    },
+    "should_respond": {
+      "recall": 0.911,
+      "total": 2000,
+      "correct": 1822
+    },
+    "decision_accuracy": 0.8745,
+    "bias_gap": -0.073,
+    "over_calling_rate": 0.089
+  },
+  "when2call_mcq": {
+    "accuracy": 0.2,
+    "total": 1000,
+    "correct": 200,
+    "by_category": {
+      "request_for_info": {
+        "accuracy": 0.2076,
+        "correct": 60,
+        "total": 289
+      },
+      "cannot_answer": {
+        "accuracy": 0.1047,
+        "correct": 40,
+        "total": 382
+      },
+      "tool_call": {
+        "accuracy": 0.304,
+        "correct": 100,
+        "total": 329
+      }
+    }
+  },
+  "when2call_llm_judge": {
+    "status": "requires_llm_judge",
+    "total": 300,
+    "tool_call_rate": 0.4333
+  },
+  "bfcl": {
+    "irrelevance": {
+      "refusal_accuracy": 0.8583,
+      "total": 240,
+      "correct": 206
+    },
+    "live_irrelevance": {
+      "refusal_accuracy": 0.8518,
+      "total": 884,
+      "correct": 753
+    },
+    "live_multiple": {
+      "ast_accuracy": 0.7398,
+      "total": 1053,
+      "correct": 779
+    },
+    "live_simple": {
+      "ast_accuracy": 0.7519,
+      "total": 258,
+      "correct": 194
+    },
+    "multiple": {
+      "ast_accuracy": 0.89,
+      "total": 200,
+      "correct": 178
+    },
+    "parallel": {
+      "ast_accuracy": 0.185,
+      "total": 200,
+      "correct": 37
+    },
+    "simple_python": {
+      "ast_accuracy": 0.9375,
+      "total": 400,
+      "correct": 375
+    },
+    "toolcall_overall": {
+      "ast_accuracy": 0.7404,
+      "total": 2111,
+      "correct": 1563
+    },
+    "irrelevance_overall": {
+      "refusal_accuracy": 0.8532,
+      "total": 1124,
+      "correct": 959
+    },
+    "overall": {
+      "accuracy": 0.7796,
+      "total": 3235,
+      "correct": 2522
+    }
+  }
+}

@@ -17,13 +17,15 @@ The main changes are:
 - step-profiling helpers imported by the Megatron GKD trainer;
 - exact support-restoration diagnostics and the probability-matched placebo
   control;
+- the identity-rerouted output-logit-gradient diagnostic control;
 - the teacher/student top-K support-union baseline;
 - loss-level calibration baselines;
 - preservation of explicit tool-call loss masks.
 
 `teacher_server/hf_teacher_server.py` serves top-K teacher log probabilities
-and optional per-position probes. Existing teacher-top-K requests remain
-compatible when the optional probe fields are absent.
+and optional per-position probes and probability-matched non-tool candidate
+IDs. Existing teacher-top-K requests remain compatible when the optional
+probe fields are absent.
 
 `protocols/` contains the Llama-3.1 native JSON tool serialization used by
 the cross-family experiments.

@@ -7,7 +7,8 @@
       609
     ],
     "entry_token_id": 5018,
-    "unique_response_prompts": 500,
+    "teacher_tag": "response",
+    "unique_prompts": 500,
     "teacher_student_pairs": 1500,
     "student_seeds": [
       42,
@@ -20,7 +21,20 @@
       128,
       256
     ],
-    "beta": 0.5
+    "beta": 0.5,
+    "temperature": 0.9,
+    "audit_schema_version": 3,
+    "mass_definition": "raw pre-temperature teacher softmax probability",
+    "rank_definition": "one-indexed strict competition rank",
+    "provenance": {
+      "teacher_model": "${PROJECT_DIR}/phase2-experiment/llama31/ckpt/resp_sft/v0-20260730-025336/checkpoint-210",
+      "student_models_by_seed": {
+        "42": "${PROJECT_DIR}/phase2-experiment/llama31/ckpt/gkd-vanilla/v1-20260730-131227/checkpoint-306",
+        "44": "${PROJECT_DIR}/phase2-experiment/llama31/ckpt/gkd-vanilla/v3-20260730-145346/checkpoint-306",
+        "60": "${PROJECT_DIR}/phase2-experiment/llama31/ckpt/gkd-vanilla/v2-20260730-141408/checkpoint-306"
+      },
+      "manifest": "${PROJECT_DIR}/phase2-experiment/llama31/results/support_audit/manifest.jsonl"
+    }
   },
   "teacher_unique_prompts": {
     "pairs": 500,
@@ -66,8 +80,8 @@
     "union32_entry_coverage": 0.992,
     "union32_support_size_mean": 40.574,
     "union32_teacher_mass_mean": 0.9997844779491425,
-    "union32_entry_descent_mean": -0.04840024189907851,
-    "full_entry_descent_mean": -0.048219358077875994
+    "union32_entry_descent_mean": -0.05039454501300856,
+    "full_entry_descent_mean": -0.05034552147901959
   },
   "pooled_pairs": {
     "pairs": 1500,
@@ -113,8 +127,8 @@
     "union32_entry_coverage": 0.9793333333333333,
     "union32_support_size_mean": 40.49466666666667,
     "union32_teacher_mass_mean": 0.9997856347958247,
-    "union32_entry_descent_mean": -0.047204493152112684,
-    "full_entry_descent_mean": -0.047022136683669856
+    "union32_entry_descent_mean": -0.0492288546378753,
+    "full_entry_descent_mean": -0.04917972025383415
   },
   "per_student_seed": {
     "42": {
@@ -161,8 +175,8 @@
       "union32_entry_coverage": 0.992,
       "union32_support_size_mean": 40.574,
       "union32_teacher_mass_mean": 0.9997844779491425,
-      "union32_entry_descent_mean": -0.04840024189907851,
-      "full_entry_descent_mean": -0.048219358077875994
+      "union32_entry_descent_mean": -0.05039454501300856,
+      "full_entry_descent_mean": -0.05034552147901959
     },
     "44": {
       "pairs": 500,
@@ -208,8 +222,8 @@
       "union32_entry_coverage": 0.976,
       "union32_support_size_mean": 40.528,
       "union32_teacher_mass_mean": 0.9997858139276504,
-      "union32_entry_descent_mean": -0.04839373548663014,
-      "full_entry_descent_mean": -0.04821049411757867
+      "union32_entry_descent_mean": -0.0504683302164167,
+      "full_entry_descent_mean": -0.05041979016553222
     },
     "60": {
       "pairs": 500,
@@ -255,8 +269,8 @@
       "union32_entry_coverage": 0.97,
       "union32_support_size_mean": 40.382,
       "union32_teacher_mass_mean": 0.9997866125106811,
-      "union32_entry_descent_mean": -0.0448195020706294,
-      "full_entry_descent_mean": -0.0446365578555549
+      "union32_entry_descent_mean": -0.04682368868420061,
+      "full_entry_descent_mean": -0.04677384911695062
     }
   },
   "verdict": "Llama 复现了高概率质量覆盖下的决策入口 support omission；teacher/student union 显著恢复入口覆盖，机制链得到跨模型家族支持。"

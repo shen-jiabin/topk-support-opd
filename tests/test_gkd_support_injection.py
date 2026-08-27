@@ -58,6 +58,9 @@ def test_argument_defaults_to_disabled():
         'gkd_response_all_position_probability_matched_placebo'
     ].default is False
     assert MegatronArguments.__dataclass_fields__[
+        'gkd_response_all_position_identity_rerouted_gradient'
+    ].default is False
+    assert MegatronArguments.__dataclass_fields__[
         'gkd_response_all_position_tool_logit_penalty'
     ].default is None
     assert MegatronArguments.__dataclass_fields__['gkd_support_mode'].default == 'teacher_topk'
@@ -182,12 +185,13 @@ def test_argument_validation_rejects_union_with_tool_support_injection():
         args._validate_gkd_response_entry_tool_support_injection()
 
 
-@pytest.mark.parametrize('control', ['placebo', 'penalty'])
+@pytest.mark.parametrize('control', ['placebo', 'identity', 'penalty'])
 def test_argument_validation_rejects_mixing_new_controls_with_support_injection(control):
     args = MegatronArguments.__new__(MegatronArguments)
     args.gkd_response_entry_tool_support_injection = False
     args.gkd_response_all_position_tool_support_injection = True
     args.gkd_response_all_position_probability_matched_placebo = control == 'placebo'
+    args.gkd_response_all_position_identity_rerouted_gradient = control == 'identity'
     args.gkd_response_all_position_tool_logit_penalty = 0.5 if control == 'penalty' else None
 
     with pytest.raises(ValueError, match='mutually exclusive'):
@@ -206,14 +210,15 @@ def test_argument_validation_rejects_nonpositive_tool_penalty():
 
 
 @pytest.mark.parametrize(
-    ('placebo', 'penalty'),
-    [(True, None), (False, 0.25)],
+    ('placebo', 'identity', 'penalty'),
+    [(True, False, None), (False, True, None), (False, False, 0.25)],
 )
-def test_argument_validation_accepts_new_controls(placebo, penalty):
+def test_argument_validation_accepts_new_controls(placebo, identity, penalty):
     args = MegatronArguments.__new__(MegatronArguments)
     args.gkd_response_entry_tool_support_injection = False
     args.gkd_response_all_position_tool_support_injection = False
     args.gkd_response_all_position_probability_matched_placebo = placebo
+    args.gkd_response_all_position_identity_rerouted_gradient = identity
     args.gkd_response_all_position_tool_logit_penalty = penalty
     args.teacher_api_type = 'hf'
     args.gkd_logits_topk = 32
@@ -425,6 +430,52 @@ def test_appended_support_is_inert_off_scope_and_pushes_tool_down_on_scope():
     assert student_logits.grad[0, 1, TOOL_ID].item() > 0.0
 
 
+def test_identity_rerouting_preserves_forward_support_and_moves_only_selected_gradient():
+    trainer = _trainer()
+    teacher_ids = torch.tensor([[[0, 1]]])
+    teacher_logprobs = torch.log(torch.tensor([[[0.7, 0.3]]]))
+    active = torch.ones(1, 1, dtype=torch.bool)
+    tool_probe = torch.full((1, 1), -12.0)
+    candidate_ids = torch.tensor([[2]])
+
+    exact_logits = torch.tensor(
+        [[[0.0, 1.0, -1.0, 0.5, 2.5]]], requires_grad=True)
+    exact_student, exact_teacher = trainer._gather_topk_with_support_injection(
+        exact_logits,
+        teacher_logprobs,
+        teacher_ids,
+        active,
+        tool_probe,
+        TOOL_ID,
+    )
+    exact_loss = _reference_jsd(exact_student.float(), exact_teacher.float(), 0.5).sum()
+    exact_loss.backward()
+
+    rerouted_logits = exact_logits.detach().clone().requires_grad_(True)
+    rerouted_student, rerouted_teacher = trainer._gather_topk_with_support_injection(
+        rerouted_logits,
+        teacher_logprobs,
+        teacher_ids,
+        active,
+        tool_probe,
+        candidate_ids,
+        injection_forward_token_id=TOOL_ID,
+    )
+    rerouted_loss = _reference_jsd(
+        rerouted_student.float(), rerouted_teacher.float(), 0.5).sum()
+    rerouted_loss.backward()
+
+    assert torch.equal(rerouted_student, exact_student)
+    assert torch.equal(rerouted_teacher, exact_teacher)
+    assert rerouted_loss.item() == exact_loss.item()
+    assert torch.equal(rerouted_logits.grad[..., :2], exact_logits.grad[..., :2])
+    assert rerouted_logits.grad[0, 0, 2].item() == exact_logits.grad[0, 0, TOOL_ID].item()
+    assert rerouted_logits.grad[0, 0, TOOL_ID].item() == 0.0
+    assert exact_logits.grad[0, 0, 2].item() == 0.0
+    assert torch.linalg.vector_norm(rerouted_logits.grad) == torch.linalg.vector_norm(
+        exact_logits.grad)
+
+
 def test_dynamic_placebo_ids_are_gathered_position_by_position():
     trainer = _trainer()
     student_logits = torch.tensor(
@@ -463,6 +514,30 @@ def test_dynamic_placebo_sanitizes_inactive_protocol_sentinel():
     assert torch.isneginf(teacher_support[0, 0, -1])
 
 
+def test_identity_rerouting_sanitizes_inactive_sentinel_without_gradient_leakage():
+    trainer = _trainer()
+    logits = torch.tensor(
+        [[[0.0, 1.0, 2.0, 3.0, 4.0], [4.0, 3.0, 2.0, 1.0, 0.0]]],
+        requires_grad=True,
+    )
+    student_support, teacher_support = trainer._gather_topk_with_support_injection(
+        logits,
+        torch.zeros(1, 2, 2),
+        torch.tensor([[[0, 1], [0, 1]]]),
+        torch.tensor([[False, True]]),
+        torch.tensor([[float('-inf'), -8.0]]),
+        torch.tensor([[-1, 2]]),
+        injection_forward_token_id=TOOL_ID,
+    )
+
+    assert torch.isneginf(student_support[0, 0, -1])
+    assert torch.isneginf(teacher_support[0, 0, -1])
+    student_support[0, 1, -1].backward()
+    assert logits.grad[0, 0].abs().sum().item() == 0.0
+    assert logits.grad[0, 1, 2].item() == 1.0
+    assert logits.grad[0, 1, TOOL_ID].item() == 0.0
+
+
 def test_placebo_builder_reuses_all_position_mask_and_filters_invalid_choices():
     trainer = _trainer()
     labels = torch.tensor([[-100, 10, 11, 12]])
@@ -488,6 +563,45 @@ def test_placebo_builder_reuses_all_position_mask_and_filters_invalid_choices():
     assert torch.equal(returned_lp, placebo_logprobs)
     assert torch.equal(returned_ids, placebo_ids)
     assert returned_anchor[0, 1].item() == pytest.approx(-8.0)
+
+
+@pytest.mark.parametrize(
+    ('placebo', 'identity', 'expected'),
+    [(False, False, False), (True, False, True), (False, True, True)],
+)
+def test_candidate_protocol_is_requested_for_natural_or_rerouted_control(
+    placebo, identity, expected
+):
+    trainer = _trainer()
+    trainer.gkd_response_all_position_probability_matched_placebo = placebo
+    trainer.gkd_response_all_position_identity_rerouted_gradient = identity
+
+    assert trainer._uses_probability_matched_candidate_protocol() is expected
+
+
+def test_identity_candidate_policy_excludes_structural_and_padded_output_ids():
+    trainer = _trainer()
+
+    class FakeTokenizer:
+        all_special_ids = [5]
+
+        def __len__(self):
+            return 6
+
+        def encode(self, text, add_special_tokens=False):
+            return []
+
+        def convert_ids_to_tokens(self, token_ids):
+            pieces = ['alpha', 'toolName', '!', 'beta', '<x', 'gamma']
+            return [pieces[token_id] for token_id in token_ids]
+
+    trainer.template = SimpleNamespace(
+        tokenizer=FakeTokenizer(),
+        config=SimpleNamespace(vocab_size=8),
+    )
+    trainer._mode_switch_token_id_cache = []
+
+    assert trainer._get_identity_rerouted_banned_token_ids() == [1, 2, 4, 5, 6, 7]
 
 
 def test_tool_probability_penalty_matches_formula_and_masks_gradient(monkeypatch):
@@ -619,6 +733,52 @@ def test_jsd_topk_integration_changes_actual_tool_logit_gradient():
     assert injected_loss.item() > original_loss.item()
 
 
+def test_jsd_topk_identity_reroute_matches_exact_loss_and_logit_gradient_norm():
+    trainer = _loss_trainer()
+    teacher_ids = torch.tensor([[[0, 1]]])
+    teacher_logprobs = torch.log(torch.tensor([[[0.7, 0.3]]]))
+    mask = torch.ones(1, 1, dtype=torch.bool)
+    tool_probe = torch.full((1, 1), -12.0)
+
+    exact_logits = torch.tensor(
+        [[[0.0, 1.0, -1.0, 0.5, 2.5]]], requires_grad=True)
+    exact_loss, _ = trainer._jsd_topk(
+        exact_logits,
+        teacher_logprobs,
+        teacher_ids,
+        mask,
+        beta=0.5,
+        num_valid=torch.tensor(1.0),
+        support_injection_mask=mask,
+        support_injection_logprobs=tool_probe,
+        support_injection_token_id=TOOL_ID,
+    )
+    exact_loss.backward()
+
+    rerouted_logits = exact_logits.detach().clone().requires_grad_(True)
+    rerouted_loss, _ = trainer._jsd_topk(
+        rerouted_logits,
+        teacher_logprobs,
+        teacher_ids,
+        mask,
+        beta=0.5,
+        num_valid=torch.tensor(1.0),
+        support_injection_mask=mask,
+        support_injection_logprobs=tool_probe,
+        support_injection_token_id=torch.tensor([[2]]),
+        support_injection_forward_token_id=TOOL_ID,
+    )
+    rerouted_loss.backward()
+
+    assert rerouted_loss.item() == exact_loss.item()
+    assert torch.equal(rerouted_logits.grad[..., :2], exact_logits.grad[..., :2])
+    assert rerouted_logits.grad[0, 0, 2].item() == exact_logits.grad[0, 0, TOOL_ID].item()
+    assert rerouted_logits.grad[0, 0, TOOL_ID].item() == 0.0
+    assert exact_logits.grad[0, 0, 2].item() == 0.0
+    assert torch.linalg.vector_norm(rerouted_logits.grad) == torch.linalg.vector_norm(
+        exact_logits.grad)
+
+
 def test_generalized_loss_wires_injection_and_reports_counts(monkeypatch):
     trainer = _trainer()
     trainer.gkd_response_entry_tool_support_injection = True
@@ -743,6 +903,53 @@ def test_generalized_loss_wires_probability_matched_placebo():
     assert stats['placebo_teacher_logprob_abs_delta'] == pytest.approx(0.15)
 
 
+def test_generalized_loss_wires_identity_rerouted_gradient_control():
+    trainer = _trainer()
+    trainer.gkd_response_entry_tool_support_injection = False
+    trainer.gkd_response_all_position_tool_support_injection = False
+    trainer.gkd_response_all_position_probability_matched_placebo = False
+    trainer.gkd_response_all_position_identity_rerouted_gradient = True
+    trainer._add_decision_boundary_stats = lambda *args, **kwargs: None
+    trainer._add_signed_toolcall_pressure_stats = lambda *args, **kwargs: None
+    captured = {}
+
+    def fake_jsd_topk(*args, **kwargs):
+        captured.update(kwargs)
+        return torch.tensor(0.0), {}
+
+    trainer._jsd_topk = fake_jsd_topk
+    labels = torch.tensor([[-100, 10, 11]])
+    teacher_ids = torch.tensor([[[0, 1], [0, 1], [0, 1]]])
+    teacher_logprobs = torch.log(torch.tensor([[[0.7, 0.3]] * 3]))
+    tool_probe = torch.full((*labels.shape, 1), -12.0)
+    candidate_logprobs = torch.tensor([[-11.9, -12.1, -11.8]])
+    candidate_ids = torch.tensor([[2, 2, 3]])
+
+    _, stats = trainer.generalized_jsd_loss(
+        torch.zeros(1, 3, 5),
+        teacher_logits=None,
+        labels=labels,
+        teacher_topk_logprobs=teacher_logprobs,
+        teacher_topk_indices=teacher_ids,
+        teacher_probe_logprobs=tool_probe,
+        teacher_probe_token_ids=torch.tensor([TOOL_ID]),
+        teacher_placebo_logprobs=candidate_logprobs,
+        teacher_placebo_token_ids=candidate_ids,
+        teacher_tags=['response'],
+        diag_sample_lengths=[3],
+    )
+
+    assert captured['support_injection_mask'].tolist() == [[False, True, True]]
+    assert torch.equal(captured['support_injection_token_id'], candidate_ids)
+    assert torch.equal(captured['support_injection_logprobs'], tool_probe[..., 0])
+    assert captured['support_injection_forward_token_id'] == TOOL_ID
+    assert stats['identity_rerouted_gradient_count'] == 2.0
+    assert stats['identity_rerouted_gradient_eligible_count'] == 2.0
+    assert stats['identity_rerouted_gradient_rate'] == 1.0
+    assert stats['identity_rerouted_gradient_unique_token_count'] == 2.0
+    assert stats['identity_rerouted_gradient_teacher_logprob_abs_delta'] == pytest.approx(0.15)
+
+
 def test_generalized_loss_keeps_injection_inputs_absent_when_disabled():
     trainer = _trainer()
     trainer.gkd_response_entry_tool_support_injection = False
@@ -770,6 +977,7 @@ def test_generalized_loss_keeps_injection_inputs_absent_when_disabled():
     assert captured['support_injection_mask'] is None
     assert captured['support_injection_logprobs'] is None
     assert captured['support_injection_token_id'] is None
+    assert captured['support_injection_forward_token_id'] is None
 
 
 def test_log_callback_sums_injection_counts_and_recomputes_rate(monkeypatch):
@@ -794,6 +1002,9 @@ def test_log_callback_sums_injection_counts_and_recomputes_rate(monkeypatch):
         'support_injection_count': torch.tensor([6.0, 3.0]),
         'support_injection_eligible_count': torch.tensor([12.0, 3.0]),
         'support_injection_rate': torch.tensor([2.5, 3.0]),
+        'identity_rerouted_gradient_count': torch.tensor([9.0, 3.0]),
+        'identity_rerouted_gradient_eligible_count': torch.tensor([15.0, 3.0]),
+        'identity_rerouted_gradient_rate': torch.tensor([2.0, 3.0]),
     }
 
     trainer._log_callback(logs, n_steps=1)
@@ -801,6 +1012,9 @@ def test_log_callback_sums_injection_counts_and_recomputes_rate(monkeypatch):
     assert logs['support_injection_count'] == pytest.approx(6.0)
     assert logs['support_injection_eligible_count'] == pytest.approx(12.0)
     assert logs['support_injection_rate'] == pytest.approx(0.5)
+    assert logs['identity_rerouted_gradient_count'] == pytest.approx(9.0)
+    assert logs['identity_rerouted_gradient_eligible_count'] == pytest.approx(15.0)
+    assert logs['identity_rerouted_gradient_rate'] == pytest.approx(0.6)
 
 
 def test_position_probe_alignment_for_packed_response_tails():
@@ -1125,6 +1339,16 @@ def test_union_hooks_are_strict_noops_when_support_mode_is_default():
     assert trainer._union_protocol_checked is False
 
 
+def test_identity_protocol_preflight_is_noop_when_control_is_disabled():
+    trainer = MegatronGKDTrainer.__new__(MegatronGKDTrainer)
+    trainer.gkd_response_all_position_identity_rerouted_gradient = False
+    trainer._identity_rerouted_protocol_checked = False
+
+    trainer._validate_identity_rerouted_protocol()
+
+    assert trainer._identity_rerouted_protocol_checked is False
+
+
 def test_union_student_prepass_keeps_only_detached_global_topk_ids(monkeypatch):
     trainer = MegatronGKDTrainer.__new__(MegatronGKDTrainer)
     trainer.gkd_support_mode = 'teacher_student_union'
@@ -1265,3 +1489,46 @@ def test_union_protocol_preflight_rejects_model_family_mismatch(monkeypatch):
 
     with pytest.raises(RuntimeError, match='protocol preflight failed'):
         trainer._validate_teacher_student_union_protocol()
+
+
+@pytest.mark.parametrize('features,passes', [
+    (['probe_token_ids', 'probability_matched_placebo_v1'], True),
+    (['probe_token_ids'], False),
+])
+def test_identity_protocol_preflight_requires_probe_and_placebo_features(
+    monkeypatch, features, passes
+):
+    trainer = MegatronGKDTrainer.__new__(MegatronGKDTrainer)
+    trainer.gkd_response_all_position_identity_rerouted_gradient = True
+    trainer._identity_rerouted_protocol_checked = False
+    trainer.device = 'cpu'
+    trainer.teacher_model_servers = {
+        'tool_call': 'http://tool',
+        'response': 'http://response',
+    }
+    trainer._get_rollout_group = lambda: 'group'
+    requested = []
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {'protocol_features': features}
+
+    def fake_get(url, timeout):
+        requested.append(url)
+        return FakeResponse()
+
+    monkeypatch.setattr('requests.get', fake_get)
+    monkeypatch.setattr(torch.distributed, 'get_rank', lambda group=None: 0)
+    monkeypatch.setattr(torch.distributed, 'get_global_rank', lambda group, rank: 0)
+    monkeypatch.setattr(torch.distributed, 'broadcast', lambda tensor, src, group: tensor)
+
+    if passes:
+        trainer._validate_identity_rerouted_protocol()
+        assert trainer._identity_rerouted_protocol_checked is True
+    else:
+        with pytest.raises(RuntimeError, match='protocol preflight failed'):
+            trainer._validate_identity_rerouted_protocol()
+    assert requested == ['http://response/health']
