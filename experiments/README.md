@@ -33,3 +33,46 @@ or a full-parameter-gradient match. The teacher/student union run serves as a
 student-aware support baseline/intervention evaluated across both model
 families. These roles are distinct even though the historical directory name
 `causal_controls/` is retained for path compatibility.
+
+## Reproducing the support-scope comparison
+
+The reported first-position and all-position restoration runs share the same
+Qwen data, teachers, optimization settings, seeds, and exact response-teacher
+probe. Start from
+`qwen/causal_controls/gkd_all_position_support.sh` and select exactly one of
+the following mutually exclusive flags:
+
+```text
+First-position restoration:
+--gkd_response_entry_tool_support_injection true
+
+All-position restoration:
+--gkd_response_all_position_tool_support_injection true
+```
+
+For first-position restoration, remove the all-position flag, add the
+first-position flag, and use a distinct `OUTPUT_DIR`. Run `SEED=42`, `44`, and
+`60` with `DATA_SEED` matched to `SEED` to reproduce the three-seed comparison
+in `results/qwen9b/support_scope/multiseed_summary.json`.
+
+## Reproducing the loss baselines
+
+Hard Clip and Global Reweight use the Qwen vanilla template with only the loss
+modifier changed. The fixed settings reported in the paper are:
+
+```text
+Hard Clip:
+--gkd_jsd_hard_clip 0.5
+
+Global Reweight:
+--gkd_jsd_global_reweight true
+--gkd_jsd_global_reweight_alpha 0.3
+--gkd_jsd_global_reweight_zmax 3.0
+--gkd_jsd_global_reweight_min 0.25
+--gkd_jsd_global_reweight_max 2.0
+```
+
+Apply one recipe at a time to `qwen/gkd_vanilla.sh`, use a distinct
+`OUTPUT_DIR`, and run the same seeds 42, 44, and 60. Hard Clip, Global
+Reweight, and Soft Clamp (`--gkd_jsd_clamp_factor 3.0`) are mutually exclusive;
+do not combine their flags in one run.
